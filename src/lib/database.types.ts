@@ -419,6 +419,9 @@ isOneToOne: false
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"maintain_quiz_attempts":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "question_is_available":
 { Args: { "p_question_id": string }; Returns: boolean
                            },

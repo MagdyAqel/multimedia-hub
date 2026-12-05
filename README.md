@@ -187,6 +187,14 @@ These steps need your accounts and cannot be done from the repository.
 4. Check **Storage**: the bucket `course-files` is created by the migration (private, 50 MB limit). If your plan's
    global upload limit is lower than 50 MB, raise it under *Storage → Settings* or lower the bucket limit.
 
+### Optional quiz maintenance schedule
+
+New quiz starts are limited to 20 per account in a rolling hour. An existing exam can
+still be resumed. With `pg_cron` enabled, the migration schedules hourly maintenance
+to grade and expire overdue exams after the existing grace period and remove practice
+attempts older than 90 days. If scheduling was unavailable during migration, enable
+`pg_cron` and schedule `select public.maintain_quiz_attempts()` as the database owner.
+
 ### Optional question images
 
 The question image bucket is created by the migration. To enable signed image URLs, add

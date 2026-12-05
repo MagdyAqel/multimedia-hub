@@ -308,6 +308,7 @@ export const ar: Record<TranslationKey, string> = {
   'error.ATTEMPT_NOT_FOUND': 'المحاولة غير موجودة.',
   'error.ATTEMPT_CLOSED': 'تم تسليم هذه المحاولة بالفعل.',
   'error.TIME_UP': 'انتهى وقت هذا الامتحان.',
+  'error.QUIZ_RATE_LIMIT': 'بلغت الحد الأقصى لمحاولات الاختبار خلال الساعة. حاول مجددًا لاحقًا.',
   'error.INVALID_OPTION': 'خيار إجابة غير صالح.',
   'error.QUESTION_NOT_IN_ATTEMPT': 'هذا السؤال ليس ضمن المحاولة.',
   'error.ATTEMPT_NOT_SUBMITTED': 'سلّم المحاولة لعرض المراجعة.',

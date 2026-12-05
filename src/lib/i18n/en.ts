@@ -306,6 +306,7 @@ export const en = {
   'error.ATTEMPT_NOT_FOUND': 'Attempt not found.',
   'error.ATTEMPT_CLOSED': 'This attempt is already submitted.',
   'error.TIME_UP': 'Time is up for this exam.',
+  'error.QUIZ_RATE_LIMIT': 'You have reached the hourly quiz attempt limit. Try again later.',
   'error.INVALID_OPTION': 'Invalid answer option.',
   'error.QUESTION_NOT_IN_ATTEMPT': 'This question is not part of the attempt.',
   'error.ATTEMPT_NOT_SUBMITTED': 'Submit the attempt to see the review.',

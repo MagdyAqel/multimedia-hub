@@ -101,7 +101,8 @@ src/
 14. Admin quiz analytics with question performance and a paginated attempts table.
 15. Admin ordering, bulk publication, question bank filters, and quiz duplication.
 16. Private question images with short-lived Storage URLs issued through an attempt-scoped RPC.
-17. ⏭ Later: Edge-Function-based analytics, PWA/offline cache, rich-text explanations, e2e tests against a staging project.
+17. Rate-limited quiz starts and optional scheduled attempt maintenance.
+18. ⏭ Later: Edge-Function-based analytics, PWA/offline cache, rich-text explanations, e2e tests against a staging project.
 
 ## 7. Testing strategy
 

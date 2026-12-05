@@ -434,6 +434,48 @@ delete from public.courses where id = 'f0000000-0000-4000-8000-000000000001';
 select tests.ok(not exists (select 1 from public.quizzes where id = 'f3000000-0000-4000-8000-000000000001'), 'deleting a course cascades to its quizzes');
 reset role;
 
+-- Rate limiting and scheduled maintenance.
+begin;
+insert into auth.users (id, email) values ('af000000-0000-4000-8000-000000000001', 'rate-limit@example.test');
+insert into public.quiz_attempts (user_id, quiz_id, mode, question_ids)
+select 'af000000-0000-4000-8000-000000000001', :quiz1, 'practice',
+       array['d4000000-0000-4000-8000-000000000001'::uuid]
+from generate_series(1,19);
+insert into public.quiz_attempts (user_id, quiz_id, mode, question_ids, started_at)
+values ('af000000-0000-4000-8000-000000000001', :quiz1, 'practice',
+        array['d4000000-0000-4000-8000-000000000001'::uuid], now() - interval '91 days')
+returning id as old_practice \gset
+
+select tests.as_user('af000000-0000-4000-8000-000000000001');
+set role authenticated;
+select public.start_quiz_attempt(:quiz1, 'exam') ->> 'attempt_id' as rate_exam \gset
+select tests.throws(
+  format('select public.start_quiz_attempt(%L, ''practice'')', :quiz1),
+  'QUIZ_RATE_LIMIT', 'the twenty-first quiz start in an hour is rate limited'
+);
+select tests.ok(
+  (select public.start_quiz_attempt(:quiz1, 'exam') ->> 'attempt_id') = :'rate_exam',
+  'a user at the limit can resume the existing exam'
+);
+select tests.throws('select public.maintain_quiz_attempts()', 'permission denied', 'students cannot run maintenance');
+reset role;
+update public.quiz_attempts set deadline_at = now() - interval '2 minutes' where id = :'rate_exam';
+select public.maintain_quiz_attempts();
+select tests.ok(
+  (select status = 'expired' and max_score > 0 from public.quiz_attempts where id = :'rate_exam'),
+  'maintenance grades and expires exams past the grace period'
+);
+select tests.ok(
+  not exists (select 1 from public.quiz_attempts where id = :'old_practice'),
+  'maintenance deletes practice attempts older than ninety days'
+);
+select tests.ok(
+  (select count(*) from public.quiz_attempts where user_id = 'af000000-0000-4000-8000-000000000001'
+   and mode = 'practice') = 19,
+  'maintenance retains recent practice attempts'
+);
+rollback;
+
 -- Demo clean-up statement documented in seed.sql works
 begin;
 delete from public.courses where is_demo;
