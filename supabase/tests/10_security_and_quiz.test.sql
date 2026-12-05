@@ -122,6 +122,14 @@ select tests.throws(
   $$select * from public.admin_quiz_question_stats('d3000000-0000-4000-8000-000000000001')$$,
   'FORBIDDEN', 'students cannot read question analytics'
 );
+select tests.throws(
+  $$select public.admin_duplicate_quiz('d3000000-0000-4000-8000-000000000001')$$,
+  'FORBIDDEN', 'students cannot duplicate quizzes'
+);
+select tests.throws(
+  $$select public.admin_move_item('questions', 'd4000000-0000-4000-8000-000000000001', 1)$$,
+  'FORBIDDEN', 'students cannot reorder the question bank'
+);
 select tests.ok((select count(*) from public.profiles) = 1, 'student sees only their own profile');
 select tests.throws($$update public.profiles set role = 'admin' where id = auth.uid()$$,
                     'permission denied', 'student cannot promote themselves to admin');
@@ -321,6 +329,34 @@ select tests.ok(
    where question_id = 'd4000000-0000-4000-8000-000000000004'),
   'analytics counts unanswered presented questions in the denominator'
 );
+select public.admin_duplicate_quiz(:quiz1) as duplicated_quiz \gset
+select tests.ok(
+  (select not is_published from public.quizzes where id = :'duplicated_quiz'),
+  'duplicate quiz is a draft'
+);
+select tests.ok(
+  (select count(*) from public.questions where quiz_id = :'duplicated_quiz') = 5
+    and not exists (select 1 from public.quiz_attempts where quiz_id = :'duplicated_quiz'),
+  'duplicate quiz includes questions without attempts'
+);
+select tests.ok(
+  (select count(*) from public.question_options o join public.questions q on q.id = o.question_id
+   where q.quiz_id = :'duplicated_quiz' and o.is_correct) = 5,
+  'duplicate quiz preserves its answer key'
+);
+select id as moved_question from public.questions where quiz_id = :'duplicated_quiz' and sort_order = 1 \gset
+select public.admin_move_item('questions', :'moved_question', 1);
+select tests.ok(
+  (select sort_order = 2 from public.questions where id = :'moved_question'),
+  'moving a question down swaps it with its next sibling'
+);
+select public.admin_move_item('questions', :'moved_question', -1);
+select tests.ok(
+  (select sort_order = 1 from public.questions where id = :'moved_question'),
+  'moving a question up restores its previous order'
+);
+delete from public.quizzes where id = :'duplicated_quiz';
+
 select tests.ok((select count(*) from public.courses) = 5, 'admin sees unpublished courses');
 select tests.ok((select count(*) from public.profiles) = 3, 'admin can list all users');
 select tests.ok((select count(*) from public.question_options) > 0, 'admin can read the answer key');

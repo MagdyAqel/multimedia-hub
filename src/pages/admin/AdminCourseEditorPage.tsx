@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { useAdminResources, useDelete, useUpsert } from '../../api/admin'
+import { useAdminResources, useDelete, useMoveAdminItem, useUpsert } from '../../api/admin'
 import { useChapters, useCourse, useCourses, useQuizzes } from '../../api/catalog'
-import { Badge, Button, Card, Dialog, EmptyState, ErrorState, Icon, LoadingState } from '../../components/ui'
+import { Badge, Button, Card, Dialog, EmptyState, ErrorState, Icon, InlineAlert, LoadingState } from '../../components/ui'
+import { describeError } from '../../lib/errors'
 import { formatBytes } from '../../lib/format'
 import { useI18n, type TranslationKey } from '../../lib/i18n'
 import type { Chapter, Course, Quiz, Resource } from '../../lib/types'
 import NotFoundPage from '../NotFoundPage'
+import { OrderButtons, PublicationActions, PublicationCheckbox, usePublicationSelection } from './EditorRowControls'
 import { ChapterForm, CourseForm, QuizForm, ResourceForm } from './forms'
 
 type Editing =
@@ -63,6 +65,11 @@ export default function AdminCourseEditorPage() {
   const chapters = useChapters(courseId)
   const resources = useAdminResources(courseId)
   const quizzes = useQuizzes(courseId)
+  const moveChapter = useMoveAdminItem('chapters')
+  const moveResource = useMoveAdminItem('resources')
+  const chapterSelection = usePublicationSelection('chapters', chapters.data ?? [])
+  const resourceSelection = usePublicationSelection('resources', resources.data ?? [])
+  const quizSelection = usePublicationSelection('quizzes', quizzes.data ?? [])
   const delChapter = useDelete('chapters')
   const delResource = useDelete('resources')
   const delQuiz = useDelete('quizzes')
@@ -106,16 +113,21 @@ export default function AdminCourseEditorPage() {
             {t('admin.newChapter')}
           </Button>
         </div>
+        <PublicationActions selection={chapterSelection} />
+        {moveChapter.isError && <InlineAlert>{describeError(moveChapter.error, t)}</InlineAlert>}
         {chapters.isPending ? (
           <LoadingState rows={2} />
+        ) : chapters.isError ? (
+          <ErrorState error={chapters.error} onRetry={() => void chapters.refetch()} />
         ) : chapterList.length === 0 ? (
           <EmptyState title={t('courses.noChapters')} />
         ) : (
           <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
-            {chapterList.map((ch) => (
-              <li key={ch.id} className="flex items-center gap-3 px-4 py-3">
-                <span className="w-8 text-center text-sm text-slate-400">{ch.sort_order}</span>
+            {chapterList.map((ch, index) => (
+              <li key={ch.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <PublicationCheckbox selection={chapterSelection} id={ch.id} label={pick(ch, 'title')} />
                 <span className="flex-1 font-medium">{pick(ch, 'title')}</span>
+                <OrderButtons move={moveChapter} id={ch.id} label={pick(ch, 'title')} start={index === 0} end={index === chapterList.length - 1} />
                 <PublishBadge table="chapters" row={ch} label={pick(ch, 'title')} />
                 <RowActions label={pick(ch, 'title')} onEdit={() => setEditing({ type: 'chapter', chapter: ch })} onDelete={() => delChapter.mutate(ch.id)} />
               </li>
@@ -133,6 +145,8 @@ export default function AdminCourseEditorPage() {
             {t('admin.newResource')}
           </Button>
         </div>
+        <PublicationActions selection={resourceSelection} />
+        {moveResource.isError && <InlineAlert>{describeError(moveResource.error, t)}</InlineAlert>}
         {resources.isPending ? (
           <LoadingState rows={2} />
         ) : resources.isError ? (
@@ -141,10 +155,11 @@ export default function AdminCourseEditorPage() {
           <EmptyState title={t('courses.noResources')} />
         ) : (
           <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
-            {resources.data.map((r) => {
+            {resources.data.map((r, index, rows) => {
               const ch = chapterList.find((x) => x.id === r.chapter_id)
               return (
                 <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                  <PublicationCheckbox selection={resourceSelection} id={r.id} label={pick(r, 'title')} />
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{pick(r, 'title')}</p>
                     <p className="text-xs text-slate-500">
@@ -154,6 +169,7 @@ export default function AdminCourseEditorPage() {
                       {r.file_size ? ` · ${formatBytes(r.file_size)}` : ''}
                     </p>
                   </div>
+                  <OrderButtons move={moveResource} id={r.id} label={pick(r, 'title')} start={index === 0} end={index === rows.length - 1} />
                   <PublishBadge table="resources" row={r} label={pick(r, 'title')} />
                   <RowActions label={pick(r, 'title')} onEdit={() => setEditing({ type: 'resource', resource: r })} onDelete={() => delResource.mutate(r.id)} />
                 </li>
@@ -172,14 +188,18 @@ export default function AdminCourseEditorPage() {
             {t('admin.newQuiz')}
           </Button>
         </div>
+        <PublicationActions selection={quizSelection} />
         {quizzes.isPending ? (
           <LoadingState rows={2} />
-        ) : (quizzes.data ?? []).length === 0 ? (
+        ) : quizzes.isError ? (
+          <ErrorState error={quizzes.error} onRetry={() => void quizzes.refetch()} />
+        ) : quizzes.data.length === 0 ? (
           <EmptyState icon="quiz" title={t('admin.noQuizzes')} />
         ) : (
           <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
-            {quizzes.data!.map((q: Quiz) => (
+            {quizzes.data.map((q: Quiz) => (
               <li key={q.id} className="flex items-center gap-3 px-4 py-3">
+                <PublicationCheckbox selection={quizSelection} id={q.id} label={pick(q, 'title')} />
                 <Link to={`/admin/quizzes/${q.id}`} className="flex-1 font-medium hover:underline">
                   {pick(q, 'title')}
                 </Link>

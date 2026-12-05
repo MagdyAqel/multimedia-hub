@@ -9,6 +9,7 @@ import type { Chapter, QuestionType, UserRole } from '../lib/types'
 import { RESOURCE_COLUMNS } from './catalog'
 
 type Table = 'courses' | 'chapters' | 'resources' | 'quizzes'
+type ReorderableTable = 'chapters' | 'resources' | 'questions'
 
 /** Invalidate every cached catalogue query after an admin change. */
 function useInvalidateCatalog() {
@@ -73,7 +74,7 @@ export function useAdminResources(courseId: string | undefined) {
     enabled: !!courseId,
     queryFn: async () =>
       unwrap(
-        await supabase.from('resources').select(RESOURCE_COLUMNS).eq('course_id', courseId!).order('kind').order('sort_order'),
+        await supabase.from('resources').select(RESOURCE_COLUMNS).eq('course_id', courseId!).order('sort_order').order('created_at', { ascending: false }).order('id'),
       ),
   })
 }
@@ -111,7 +112,10 @@ export function useQuestionsWithKey(quizId: string | undefined) {
           .select('*,question_options(id,label,is_correct,sort_order)')
           .eq('quiz_id', quizId!)
           .order('sort_order')
-          .order('sort_order', { referencedTable: 'question_options' }),
+          .order('created_at')
+          .order('id')
+          .order('sort_order', { referencedTable: 'question_options' })
+          .order('id', { referencedTable: 'question_options' }),
       ),
   })
 }
@@ -216,5 +220,39 @@ export function useQuizAttempts(quizId: string) {
         .abortSignal(signal)),
     getNextPageParam: (last, _pages, offset) =>
       last.length === ATTEMPT_PAGE_SIZE ? offset + last.length : undefined,
+  })
+}
+
+export function useMoveAdminItem(table: ReorderableTable) {
+  const invalidate = useInvalidateCatalog()
+  return useMutation({
+    mutationFn: async ({ id, direction }: { id: string; direction: -1 | 1 }) => {
+      const { error } = await supabase.rpc('admin_move_item', {
+        p_table: table, p_id: id, p_direction: direction,
+      })
+      if (error) throw error
+    },
+    onSuccess: invalidate,
+  })
+}
+
+export function useBulkPublish(table: Table) {
+  const invalidate = useInvalidateCatalog()
+  return useMutation({
+    mutationFn: async ({ ids, isPublished }: { ids: string[]; isPublished: boolean }) => {
+      if (ids.length === 0) return
+      const { error } = await supabase.from(table).update({ is_published: isPublished }).in('id', ids)
+      if (error) throw error
+    },
+    onSuccess: invalidate,
+  })
+}
+
+export function useDuplicateQuiz() {
+  const invalidate = useInvalidateCatalog()
+  return useMutation({
+    mutationFn: async (id: string) =>
+      unwrap(await supabase.rpc('admin_duplicate_quiz', { p_quiz_id: id })),
+    onSuccess: invalidate,
   })
 }

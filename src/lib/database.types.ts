@@ -356,6 +356,12 @@ isOneToOne: false
 "_save_question":
 { Args: { "p_q": Json,"p_quiz_id": string }; Returns: string
                            },
+"admin_duplicate_quiz":
+{ Args: { "p_quiz_id": string }; Returns: string
+                           },
+"admin_move_item":
+{ Args: { "p_direction": number,"p_id": string,"p_table": string }; Returns: undefined
+                           },
 "admin_quiz_question_stats":
 { Args: { "p_quiz_id": string }; Returns: {
               "attempt_count": number,"percent_correct": number,"question_id": string

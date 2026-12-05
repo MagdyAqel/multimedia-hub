@@ -42,6 +42,7 @@ See **[PLAN.md](PLAN.md)** for the architecture and implementation plan, and
 - Upload files to Supabase Storage (PDF, PPT/PPTX, DOC/DOCX, images; 50 MB max).
 - Question bank editor (MCQ with 2–8 options, true/false, points, explanation).
 - Quiz analytics: count finalized attempts that presented each question and show the percentage correct, including unanswered questions in the denominator. The quiz editor also lists individual attempts.
+- Reorder chapters, resources, and questions. Select courses or course items for bulk publication, filter the question bank, and duplicate quizzes as drafts.
 - Import questions from **CSV** or **JSON** (validated in the browser *and* again in the database; all-or-nothing).
 - Manage user roles (student ↔ admin).
 

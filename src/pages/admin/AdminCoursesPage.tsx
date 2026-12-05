@@ -5,6 +5,7 @@ import { useCourses, useYears } from '../../api/catalog'
 import { Badge, Button, Dialog, EmptyState, ErrorState, Icon, LoadingState } from '../../components/ui'
 import { useI18n } from '../../lib/i18n'
 import type { Course } from '../../lib/types'
+import { PublicationActions, PublicationCheckbox, usePublicationSelection } from './EditorRowControls'
 import { CourseForm } from './forms'
 
 export default function AdminCoursesPage() {
@@ -14,6 +15,7 @@ export default function AdminCoursesPage() {
   const [editing, setEditing] = useState<Course | 'new' | null>(null)
   const del = useDelete('courses')
   const publish = useUpsert('courses')
+  const selection = usePublicationSelection('courses', courses.data ?? [])
 
   return (
     <div>
@@ -23,6 +25,7 @@ export default function AdminCoursesPage() {
           {t('admin.newCourse')}
         </Button>
       </div>
+      <PublicationActions selection={selection} />
       {courses.isPending ? (
         <LoadingState rows={4} />
       ) : courses.isError ? (
@@ -34,6 +37,7 @@ export default function AdminCoursesPage() {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-600 dark:bg-slate-800/50 dark:text-slate-300">
               <tr>
+                <th scope="col" className="px-4 py-3"><span className="sr-only">{t('admin.select')}</span></th>
                 <th scope="col" className="px-4 py-3 text-start font-medium">{t('admin.code')}</th>
                 <th scope="col" className="px-4 py-3 text-start font-medium">{t('admin.titleAr')} / {t('admin.titleEn')}</th>
                 <th scope="col" className="px-4 py-3 text-start font-medium">{t('courses.year')}</th>
@@ -46,6 +50,7 @@ export default function AdminCoursesPage() {
                 const y = years.data?.find((x) => x.id === c.year_id)
                 return (
                   <tr key={c.id}>
+                    <td className="px-4 py-3"><PublicationCheckbox selection={selection} id={c.id} label={pick(c, 'title')} /></td>
                     <td className="px-4 py-3 font-mono" dir="ltr">{c.code}</td>
                     <td className="px-4 py-3">
                       <Link to={`/admin/courses/${c.id}`} className="font-medium hover:underline">

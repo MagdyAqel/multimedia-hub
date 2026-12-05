@@ -56,7 +56,7 @@ export function useChapters(courseId: string | undefined) {
     staleTime: LONG,
     queryFn: async () =>
       unwrap(
-        await supabase.from('chapters').select('*').eq('course_id', courseId!).order('sort_order').order('created_at'),
+        await supabase.from('chapters').select('*').eq('course_id', courseId!).order('sort_order').order('created_at').order('id'),
       ),
   })
 }

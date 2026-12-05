@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { useDeleteQuestion, useQuestionsWithKey, useQuizQuestionStats } from '../../api/admin'
+import { Link, useNavigate, useParams } from 'react-router'
+import { useDeleteQuestion, useDuplicateQuiz, useMoveAdminItem, useQuestionsWithKey, useQuizQuestionStats } from '../../api/admin'
 import { useChapters, useCourses, useQuiz } from '../../api/catalog'
 import { QuestionReview } from '../../components/QuestionReview'
-import { Badge, Button, Card, Dialog, EmptyState, ErrorState, Icon, LoadingState } from '../../components/ui'
+import { Badge, Button, Card, Dialog, EmptyState, ErrorState, Field, Icon, InlineAlert, Input, LoadingState, Select } from '../../components/ui'
+import { describeError } from '../../lib/errors'
 import { formatDuration } from '../../lib/format'
 import { useI18n } from '../../lib/i18n'
 import type { QuestionWithKey } from '../../lib/types'
 import NotFoundPage from '../NotFoundPage'
+import { OrderButtons } from './EditorRowControls'
 import { QuizForm } from './forms'
 import { ImportQuestions } from './ImportQuestions'
 import { QuestionForm } from './QuestionForm'
@@ -17,6 +19,7 @@ type Editing = { type: 'quiz' } | { type: 'question'; question?: QuestionWithKey
 
 export default function AdminQuizEditorPage() {
   const { quizId } = useParams()
+  const navigate = useNavigate()
   const { t, pick } = useI18n()
   const quiz = useQuiz(quizId)
   const courses = useCourses()
@@ -25,6 +28,15 @@ export default function AdminQuizEditorPage() {
   const stats = useQuizQuestionStats(quizId)
   const statsByQuestion = new Map(stats.data?.map((row) => [row.question_id, row]))
   const del = useDeleteQuestion(quizId ?? '')
+  const move = useMoveAdminItem('questions')
+  const duplicate = useDuplicateQuiz()
+  const [search, setSearch] = useState('')
+  const [questionType, setQuestionType] = useState('')
+  const normalizedSearch = search.trim().toLowerCase()
+  const filtered = (questions.data ?? []).filter((question) =>
+    (!questionType || question.type === questionType) && question.prompt.toLowerCase().includes(normalizedSearch),
+  )
+  const isFiltered = Boolean(normalizedSearch || questionType)
   const [editing, setEditing] = useState<Editing>(null)
 
   if (quiz.isPending) return <LoadingState rows={4} />
@@ -46,11 +58,15 @@ export default function AdminQuizEditorPage() {
           <span dir="ltr">{q.time_limit_seconds ? formatDuration(q.time_limit_seconds) : '∞'}</span>
         </Badge>
         {q.questions_per_attempt && <Badge tone="amber">{t('quiz.randomized', { n: q.questions_per_attempt })}</Badge>}
-        <div className="ms-auto flex gap-2">
+        <div className="ms-auto flex flex-wrap gap-2">
           <Link to={`/quizzes/${q.id}`} className="inline-flex h-9 items-center gap-1 rounded-xl px-3 text-sm font-medium text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-slate-800">
             <Icon name="eye" className="size-4" />
             {t('common.view')}
           </Link>
+          <Button variant="secondary" size="sm" loading={duplicate.isPending}
+            onClick={() => duplicate.mutate(q.id, { onSuccess: (id) => navigate(`/admin/quizzes/${id}`) })}>
+            {t('admin.duplicateQuiz')}
+          </Button>
           <Button variant="secondary" size="sm" onClick={() => setEditing({ type: 'quiz' })}>
             <Icon name="edit" className="size-4" />
             {t('admin.editQuiz')}
@@ -58,6 +74,7 @@ export default function AdminQuizEditorPage() {
         </div>
       </Card>
 
+      {duplicate.isError && <InlineAlert>{describeError(duplicate.error, t)}</InlineAlert>}
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-lg font-semibold">
@@ -75,17 +92,30 @@ export default function AdminQuizEditorPage() {
             </Button>
           </div>
         </div>
+        <div className="mb-4 grid gap-3 sm:grid-cols-2">
+          <Field label={t('admin.searchQuestions')}>
+            {(props) => <Input {...props} type="search" value={search} onChange={(event) => setSearch(event.target.value)} />}
+          </Field>
+          <Field label={t('admin.questionTypeFilter')}>
+            {(props) => <Select {...props} value={questionType} onChange={(event) => setQuestionType(event.target.value)}>
+              <option value="">{t('common.all')}</option>
+              <option value="mcq">{t('admin.type.mcq')}</option>
+              <option value="true_false">{t('admin.type.true_false')}</option>
+            </Select>}
+          </Field>
+        </div>
+        {move.isError && <InlineAlert>{describeError(move.error, t)}</InlineAlert>}
         {stats.isPending && <LoadingState rows={1} />}
         {stats.isError && <ErrorState error={stats.error} onRetry={() => void stats.refetch()} />}
         {questions.isPending ? (
           <LoadingState rows={3} />
         ) : questions.isError ? (
           <ErrorState error={questions.error} onRetry={() => void questions.refetch()} />
-        ) : questions.data.length === 0 ? (
-          <EmptyState icon="quiz" title={t('admin.noQuestions')} />
+        ) : filtered.length === 0 ? (
+          <EmptyState icon="quiz" title={t(isFiltered ? 'admin.noMatchingQuestions' : 'admin.noQuestions')} />
         ) : (
           <div className="space-y-4">
-            {questions.data.map((qq, i) => {
+            {filtered.map((qq, i) => {
               const analytics = statsByQuestion.get(qq.id)
               return (
                 <QuestionReview
@@ -107,7 +137,9 @@ export default function AdminQuizEditorPage() {
                   </>
                 }
                   actions={
-                    <div className="flex gap-1">
+                    <div className="flex flex-wrap gap-1">
+                      {!isFiltered && <OrderButtons move={move} id={qq.id} label={qq.prompt}
+                        start={i === 0} end={i === filtered.length - 1} />}
                       <Button variant="ghost" size="sm" onClick={() => setEditing({ type: 'question', question: qq })} aria-label={`${t('common.edit')} #${i + 1}`}>
                         <Icon name="edit" className="size-4" />
                       </Button>
