@@ -76,6 +76,14 @@ insert into public.question_options (question_id, label, is_correct) values
   ('e1000000-0000-4000-8000-000000000001', 'True', true),
   ('e1000000-0000-4000-8000-000000000001', 'False', false);
 
+select tests.ok(
+  (select count(*) from pg_indexes
+   where schemaname = 'public' and tablename = 'resources'
+     and indexname in ('resources_title_en_trgm_idx', 'resources_title_ar_trgm_idx', 'resources_description_trgm_idx')
+     and indexdef like '%USING gin (%gin_trgm_ops)%') = 3,
+  'resource search has trigram indexes on both titles and description'
+);
+
 -- ===========================================================================
 -- 1. Anonymous visitors
 -- ===========================================================================
@@ -84,6 +92,14 @@ set role anon;
 select tests.ok((select count(*) from public.courses) = 4, 'anon sees only the 4 published courses');
 select tests.ok((select count(*) from public.academic_years) = 4, 'anon can read academic years');
 select tests.ok(not exists (select 1 from public.resources where not is_published), 'anon never sees draft resources');
+select tests.ok(
+  (select count(*) from public.resources where title_en ilike '%sampling%' or title_ar ilike '%العينات%') > 0,
+  'substring search works on the published catalogue'
+);
+select tests.ok(
+  not exists (select 1 from public.resources where title_en ilike '%draft%' or description ilike '%draft%'),
+  'resource search cannot match unpublished resources'
+);
 select tests.ok(not exists (select 1 from public.quizzes where not is_published), 'anon never sees draft quizzes');
 select tests.throws('select * from public.questions', 'permission denied', 'anon cannot read questions');
 select tests.throws('select * from public.question_options', 'permission denied', 'anon cannot read answer options');

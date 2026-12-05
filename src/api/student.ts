@@ -41,6 +41,22 @@ export function useMyCompletedResources() {
   })
 }
 
+export function useMyCourseCompletionCount(courseId: string | undefined) {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: ['me', 'progress', user?.id, courseId],
+    enabled: !!user && !!courseId,
+    queryFn: async () => {
+      const { count, error } = await supabase.from('resources')
+        .select('resource_progress!inner(user_id)', { count: 'exact', head: true })
+        .eq('course_id', courseId!)
+        .eq('resource_progress.user_id', user!.id)
+      if (error) throw error
+      return count ?? 0
+    },
+  })
+}
+
 export function useMyResourceBookmarks() {
   const { user } = useAuth()
   return useQuery({
@@ -81,7 +97,7 @@ function useToggle(table: 'resource_progress' | 'resource_bookmarks' | 'question
 
 export const useToggleResourceDone = () => useToggle('resource_progress', [['me', 'progress']])
 export const useToggleResourceBookmark = () =>
-  useToggle('resource_bookmarks', [['me', 'resource-bookmarks']])
+  useToggle('resource_bookmarks', [['me', 'resource-bookmarks'], ['resources', 'pages', 'bookmarks']])
 export const useToggleQuestionBookmark = () =>
   useToggle('question_bookmarks', [['me', 'question-bookmarks']])
 

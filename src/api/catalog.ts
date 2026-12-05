@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { unwrap } from '../lib/errors'
 import { buildIlikeOr } from '../lib/search'
 import { STORAGE_BUCKET, supabase } from '../lib/supabase'
@@ -90,6 +90,49 @@ export function useResources(filters: ResourceFilters, enabled = true) {
       const or = filters.search ? buildIlikeOr(filters.search, ['title_en', 'title_ar', 'description']) : null
       if (or) q = q.or(or)
       return unwrap(await q)
+    },
+  })
+}
+
+const RESOURCE_PAGE_SIZE = 24
+
+type ResourcePageFilters = Omit<ResourceFilters, 'limit'> & {
+  excludeKind?: ResourceKind
+  bookmarkedBy?: string
+}
+
+export function useResourcePages(filters: ResourcePageFilters, enabled = true) {
+  const { courseId, kind, search, excludeKind, bookmarkedBy } = filters
+  const scope = bookmarkedBy ? 'bookmarks' : 'catalog'
+  return useInfiniteQuery({
+    queryKey: ['resources', 'pages', scope, filters],
+    enabled,
+    staleTime: LONG,
+    initialPageParam: 0,
+    queryFn: async ({ pageParam, signal }) => {
+      const options = pageParam === 0 ? { count: 'exact' as const } : undefined
+      const base = supabase.from('resources')
+      let query = bookmarkedBy
+        ? base.select(`${RESOURCE_COLUMNS},courses(id,code,title_en,title_ar),resource_bookmarks!inner(user_id)`, options)
+          .eq('resource_bookmarks.user_id', bookmarkedBy)
+        : base.select(`${RESOURCE_COLUMNS},courses(id,code,title_en,title_ar)`, options)
+      if (courseId) query = query.eq('course_id', courseId)
+      if (kind) query = query.eq('kind', kind)
+      if (excludeKind) query = query.neq('kind', excludeKind)
+      const searchFilter = search ? buildIlikeOr(search, ['title_en', 'title_ar', 'description']) : null
+      if (searchFilter) query = query.or(searchFilter)
+      const result = await query
+        .order('sort_order')
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(pageParam, pageParam + RESOURCE_PAGE_SIZE - 1)
+        .abortSignal(signal)
+      return { rows: unwrap(result), count: result.count }
+    },
+    getNextPageParam: (last, pages, offset) => {
+      const next = offset + last.rows.length
+      const total = pages[0]?.count
+      return last.rows.length === RESOURCE_PAGE_SIZE && (total == null || next < total) ? next : undefined
     },
   })
 }

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { useChapters, useCourse, useQuizQuestionCounts, useQuizzes, useResources, useYears } from '../api/catalog'
-import { useMyCompletedResources, useMyResourceBookmarks } from '../api/student'
+import { useChapters, useCourse, useQuizQuestionCounts, useQuizzes, useResourcePages, useYears } from '../api/catalog'
+import { useMyCompletedResources, useMyCourseCompletionCount, useMyResourceBookmarks } from '../api/student'
 import { FilePreviewDialog } from '../components/FilePreview'
+import { LoadMoreResources } from '../components/LoadMoreResources'
 import { QuizCard } from '../components/QuizCard'
 import { ResourceItem } from '../components/ResourceItem'
 import { Tabs } from '../components/Tabs'
@@ -19,7 +20,9 @@ export default function CourseDetailPage() {
   const course = useCourse(courseId)
   const years = useYears()
   const chapters = useChapters(courseId)
-  const resources = useResources({ courseId, limit: 500 }, !!courseId)
+  const resources = useResourcePages({ courseId, excludeKind: 'previous_exam' }, !!courseId)
+  const examResources = useResourcePages({ courseId, kind: 'previous_exam' }, !!courseId)
+  const completionCount = useMyCourseCompletionCount(courseId)
   const quizzes = useQuizzes(courseId)
   const counts = useQuizQuestionCounts(quizzes.data?.map((q) => q.id) ?? [])
   const completed = useMyCompletedResources()
@@ -27,17 +30,19 @@ export default function CourseDetailPage() {
   const [tab, setTab] = useState('resources')
   const [preview, setPreview] = useState<Resource | null>(null)
 
-  const { byChapter, exams } = useMemo(() => {
-    const list = resources.data ?? []
-    const exams = list.filter((r) => r.kind === 'previous_exam')
-    const byChapter = new Map<string | null, Resource[]>()
-    for (const r of list) {
-      if (r.kind === 'previous_exam') continue
-      const key = r.chapter_id
-      byChapter.set(key, [...(byChapter.get(key) ?? []), r])
+  const byChapter = useMemo(() => {
+    const groups = new Map<string | null, Resource[]>()
+    for (const { rows } of resources.data?.pages ?? []) {
+      for (const resource of rows) {
+        const key = resource.chapter_id
+        const group = groups.get(key)
+        if (group) group.push(resource)
+        else groups.set(key, [resource])
+      }
     }
-    return { byChapter, exams }
+    return groups
   }, [resources.data])
+  const exams = examResources.data?.pages.flatMap((page) => page.rows) ?? []
 
   if (course.isPending) return <LoadingState rows={4} />
   if (course.isError) return <ErrorState error={course.error} onRetry={() => void course.refetch()} />
@@ -45,8 +50,10 @@ export default function CourseDetailPage() {
 
   const c = course.data
   const year = years.data?.find((y) => y.id === c.year_id)
-  const total = resources.data?.length ?? 0
-  const done = resources.data?.filter((r) => completed.data?.has(r.id)).length ?? 0
+  const resourceCount = resources.data?.pages[0]?.count ?? undefined
+  const examCount = examResources.data?.pages[0]?.count ?? undefined
+  const total = (resourceCount ?? 0) + (examCount ?? 0)
+  const done = completionCount.data ?? 0
 
   const renderList = (list: Resource[]) => (
     <ul className="space-y-3">
@@ -62,10 +69,10 @@ export default function CourseDetailPage() {
     </ul>
   )
 
-  const listState = resources.isPending ? (
+  const listState = (query: typeof resources) => query.isPending ? (
     <LoadingState rows={3} />
-  ) : resources.isError ? (
-    <ErrorState error={resources.error} onRetry={() => void resources.refetch()} />
+  ) : query.isError && !query.data ? (
+    <ErrorState error={query.error} onRetry={() => void query.refetch()} />
   ) : null
 
   return (
@@ -88,7 +95,7 @@ export default function CourseDetailPage() {
         </div>
         <h1 className="mt-3 text-2xl font-bold sm:text-3xl">{pick(c, 'title')}</h1>
         <p className="mt-2 max-w-3xl text-slate-600 dark:text-slate-400">{pick(c, 'description')}</p>
-        {user && total > 0 && (
+        {user && completionCount.isSuccess && resourceCount != null && examCount != null && total > 0 && (
           <div className="mt-5 max-w-md space-y-1.5">
             <p className="text-sm text-slate-600 dark:text-slate-400">{t('courses.progress', { done, total })}</p>
             <ProgressBar value={(done / total) * 100} label={t('courses.progress', { done, total })} />
@@ -100,13 +107,13 @@ export default function CourseDetailPage() {
         active={tab}
         onChange={setTab}
         tabs={[
-          { id: 'resources', label: t('courses.resources'), count: total - exams.length },
-          { id: 'exams', label: t('resource.kind.previous_exam'), count: exams.length },
+          { id: 'resources', label: t('courses.resources'), count: resourceCount },
+          { id: 'exams', label: t('resource.kind.previous_exam'), count: examCount },
           { id: 'quizzes', label: t('courses.quizzes'), count: quizzes.data?.length },
         ]}
       >
         {tab === 'resources' &&
-          (listState ??
+          (listState(resources) ??
             (byChapter.size === 0 ? (
               <EmptyState title={chapters.data?.length ? t('courses.noResources') : t('courses.noChapters')} />
             ) : (
@@ -123,10 +130,16 @@ export default function CourseDetailPage() {
                     </section>
                   )
                 })}
+                <LoadMoreResources {...resources} />
               </div>
             )))}
         {tab === 'exams' &&
-          (listState ?? (exams.length ? renderList(exams) : <EmptyState title={t('courses.noResources')} />))}
+          (listState(examResources) ?? (exams.length ? (
+            <>
+              {renderList(exams)}
+              <LoadMoreResources {...examResources} />
+            </>
+          ) : <EmptyState title={t('courses.noResources')} />))}
         {tab === 'quizzes' &&
           (quizzes.isPending ? (
             <LoadingState rows={2} />

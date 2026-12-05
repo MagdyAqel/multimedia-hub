@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { useCourses, useResources } from '../api/catalog'
+import { useCourses, useResourcePages } from '../api/catalog'
 import { useMyCompletedResources, useMyResourceBookmarks } from '../api/student'
 import { FilePreviewDialog } from '../components/FilePreview'
+import { LoadMoreResources } from '../components/LoadMoreResources'
 import { ResourceItem } from '../components/ResourceItem'
 import { EmptyState, ErrorState, Field, Icon, Input, LoadingState, PageHeader, Select } from '../components/ui'
 import { useI18n, type TranslationKey } from '../lib/i18n'
@@ -18,7 +19,8 @@ export default function SearchPage() {
   const kind = (params.get('kind') as ResourceKind | null) || null
   const courseId = params.get('course') || undefined
   const courses = useCourses()
-  const results = useResources({ search: q, kind, courseId, limit: 60 })
+  const results = useResourcePages({ search: q, kind, courseId })
+  const rows = results.data?.pages.flatMap((page) => page.rows) ?? []
   const completed = useMyCompletedResources()
   const bookmarks = useMyResourceBookmarks()
   const [preview, setPreview] = useState<Resource | null>(null)
@@ -83,15 +85,15 @@ export default function SearchPage() {
       <div aria-live="polite" aria-busy={results.isFetching}>
         {results.isPending ? (
           <LoadingState rows={4} />
-        ) : results.isError ? (
+        ) : results.isError && !results.data ? (
           <ErrorState error={results.error} onRetry={() => void results.refetch()} />
-        ) : results.data.length === 0 ? (
+        ) : rows.length === 0 ? (
           <EmptyState icon="search" title={t('search.empty')} />
         ) : (
           <>
-            <p className="mb-3 text-sm text-slate-500">{t('search.results', { n: results.data.length })}</p>
+            <p className="mb-3 text-sm text-slate-500">{t('search.results', { n: results.data?.pages[0]?.count ?? rows.length })}</p>
             <ul className="space-y-3">
-              {results.data.map((r) => (
+              {rows.map((r) => (
                 <ResourceItem
                   key={r.id}
                   resource={r}
@@ -102,6 +104,7 @@ export default function SearchPage() {
                 />
               ))}
             </ul>
+            <LoadMoreResources {...results} />
           </>
         )}
       </div>

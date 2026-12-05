@@ -33,6 +33,7 @@ export const ar: Record<TranslationKey, string> = {
   'toggle.themeLight': 'التبديل إلى الوضع الفاتح',
 
   'common.loading': 'جارٍ التحميل…',
+  'common.loadMore': 'عرض المزيد',
   'common.retry': 'إعادة المحاولة',
   'common.error': 'حدث خطأ ما.',
   'common.save': 'حفظ',
@@ -136,6 +137,7 @@ export const ar: Record<TranslationKey, string> = {
   'search.course': 'المقرر',
   'search.empty': 'لم يتم العثور على مصادر. جرّب كلمة أو تصفية أخرى.',
   'search.results': '{n} نتيجة',
+  'search.pageError': 'تعذّر تحميل الصفحة التالية.',
 
   'quiz.start': 'ابدأ',
   'quiz.practiceMode': 'وضع التدريب',

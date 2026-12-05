@@ -31,6 +31,7 @@ export const en = {
   'toggle.themeLight': 'Switch to light mode',
 
   'common.loading': 'Loading…',
+  'common.loadMore': 'Load more',
   'common.retry': 'Try again',
   'common.error': 'Something went wrong.',
   'common.save': 'Save',
@@ -134,6 +135,7 @@ export const en = {
   'search.course': 'Course',
   'search.empty': 'No resources found. Try another keyword or filter.',
   'search.results': '{n} results',
+  'search.pageError': 'The next page could not be loaded.',
 
   'quiz.start': 'Start',
   'quiz.practiceMode': 'Practice mode',

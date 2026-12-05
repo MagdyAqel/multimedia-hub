@@ -27,7 +27,7 @@ See **[PLAN.md](PLAN.md)** for the architecture and implementation plan, and
 **Students**
 - Browse courses by academic year and semester; course pages with chapters, resources, previous exams and quizzes.
 - Preview PDFs in the browser; PowerPoint/Word previews via Office Online (opt-in, see *Privacy notes*); download any file.
-- Search and filter resources by text, type and course.
+- Search published resources by English title, Arabic title, or description. Filter by type and course, and load more results as needed. Course resources and saved resources also load in pages.
 - Quizzes with multiple-choice and true/false questions:
   - **Practice mode**: immediate feedback and explanation after each answer (answer locks after feedback).
   - **Exam mode**: countdown timer synced to the server clock, answers saved progressively, auto-submit at 0, deadline enforced by the database.
