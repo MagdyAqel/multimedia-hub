@@ -369,6 +369,11 @@ select tests.ok(
    where q.quiz_id = :'duplicated_quiz' and o.is_correct) = 5,
   'duplicate quiz preserves its answer key'
 );
+select tests.ok(
+  (select count(*) from public.questions where quiz_id = :'duplicated_quiz'
+   and image_path = 'ae000000-0000-4000-8000-000000000001.png') = 1,
+  'duplicate quiz retains private question images'
+);
 select id as moved_question from public.questions where quiz_id = :'duplicated_quiz' and sort_order = 1 \gset
 select public.admin_move_item('questions', :'moved_question', 1);
 select tests.ok(

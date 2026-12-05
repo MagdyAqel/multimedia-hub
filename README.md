@@ -43,7 +43,7 @@ See **[PLAN.md](PLAN.md)** for the architecture and implementation plan, and
 - Question bank editor (MCQ with 2–8 options, true/false, points, explanation).
 - Quiz analytics count finalized attempts that presented each question and show the percentage correct, including unanswered questions in the denominator. The quiz editor also lists individual attempts.
 - Attach private PNG, JPEG, or WebP images up to 5 MB to quiz questions.
-- Reorder chapters, resources, and questions. Select courses or course items for bulk publication, filter the question bank, and duplicate quizzes as drafts.
+- Reorder chapters, resources, and questions. Select courses or course items for bulk publication, filter the question bank, and duplicate quizzes as drafts with their question images.
 - Import questions from **CSV** or **JSON** (validated in the browser *and* again in the database; all-or-nothing).
 - Manage user roles (student ↔ admin).
 
@@ -279,7 +279,7 @@ The admin UI offers a downloadable CSV template.
 - `npm test` — 52 unit/component tests (import parsing & validation, stats, timer clock-skew correction,
   search sanitizing, error mapping, i18n parity/RTL switching, UI states, tabs keyboard support, page states,
   and guards that no privileged key or answer-key table is used by student code).
-- `npm run test:db` — 125 SQL assertions: RLS for anon/student/admin, answer-key protection, role escalation,
+- `npm run test:db` — 126 SQL assertions: RLS for anon/student/admin, answer-key protection, role escalation,
   exam/practice flows, server grading, deadline expiry, randomized subsets, mistakes/bookmarks, admin import
   validation and rollback, storage policies, cascade deletes, demo clean-up.
 - `npm run test:e2e` — browser smoke test of the main student and admin journeys against local Supabase. The smoke test also runs axe checks in Arabic and English, light and dark mode.
