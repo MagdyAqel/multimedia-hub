@@ -27,7 +27,8 @@ const YEAR = new Date().getFullYear()
 export function Logo() {
   const { t } = useI18n()
   return (
-    <Link to="/" className="flex items-center gap-2.5 rounded-xl" aria-label={t('nav.home')}>
+    <Link to="/" className="flex items-center gap-2.5 rounded-xl">
+      <span className="sr-only">{t('nav.home')}</span>
       <img src="/favicon.svg" alt="" width={36} height={36} className="size-9" />
       <span className="flex flex-col leading-tight">
         <span className="font-bold text-slate-900 dark:text-white">{t('app.name')}</span>

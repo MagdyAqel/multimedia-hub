@@ -20,7 +20,7 @@ export function ScoreTrend({ points, title }: { points: Point[]; title: string }
       <div className="relative h-44 ps-8" aria-hidden="true">
         {[0, 50, 100].map((g) => (
           <div key={g} className="absolute inset-x-0 ps-8" style={{ bottom: `${g}%` }}>
-            <span className="absolute start-0 -translate-y-1/2 text-[10px] text-slate-400" dir="ltr">
+            <span className="absolute start-0 -translate-y-1/2 text-[10px] text-slate-600 dark:text-slate-400" dir="ltr">
               {g}%
             </span>
             <div className="border-t border-slate-200 dark:border-slate-800" />

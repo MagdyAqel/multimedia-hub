@@ -39,7 +39,7 @@ export default function QuizIntroPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       {course.data && (
-        <Link to={`/courses/${course.data.id}`} className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-indigo-700">
+        <Link to={`/courses/${course.data.id}`} className="inline-flex items-center gap-1 text-sm text-slate-600 hover:text-indigo-700 dark:text-slate-400">
           <Icon name="chevron" directional className="size-4 rotate-180" />
           {pick(course.data, 'title')}
         </Link>
@@ -107,7 +107,7 @@ export default function QuizIntroPage() {
                     <Badge tone={a.mode === 'exam' ? 'indigo' : 'purple'}>
                       {a.mode === 'exam' ? t('quiz.examMode') : t('quiz.practiceMode')}
                     </Badge>
-                    <span className="text-slate-500">{formatDate(a.started_at)}</span>
+                    <span className="text-slate-600 dark:text-slate-400">{formatDate(a.started_at)}</span>
                     <span className="ms-auto">
                       {a.status === 'in_progress' ? (
                         <Link to={`/attempts/${a.id}`} className="font-medium text-indigo-700 hover:underline dark:text-indigo-300">

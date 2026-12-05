@@ -47,7 +47,7 @@ export default function AdminQuizEditorPage() {
 
   return (
     <div className="space-y-6">
-      <Link to={`/admin/courses/${q.course_id}`} className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-indigo-700">
+      <Link to={`/admin/courses/${q.course_id}`} className="inline-flex items-center gap-1 text-sm text-slate-600 hover:text-indigo-700 dark:text-slate-400">
         <Icon name="chevron" directional className="size-4 rotate-180" />
         {t('admin.course')}
       </Link>
@@ -79,7 +79,7 @@ export default function AdminQuizEditorPage() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-lg font-semibold">
             {t('admin.questionBank')}{' '}
-            {questions.data && <span className="text-sm font-normal text-slate-500">({t('admin.questionsCount', { n: questions.data.length })})</span>}
+            {questions.data && <span className="text-sm font-normal text-slate-600 dark:text-slate-400">({t('admin.questionsCount', { n: questions.data.length })})</span>}
           </h3>
           <div className="flex gap-2">
             <Button size="sm" variant="secondary" onClick={() => setEditing({ type: 'import' })}>

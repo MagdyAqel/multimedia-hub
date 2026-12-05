@@ -35,13 +35,13 @@ See **[PLAN.md](PLAN.md)** for the architecture and implementation plan, and
   - Automatic server-side grading and full answer review with explanations.
 - Bookmarks (questions and resources), incorrect-answer review, “practice my mistakes”.
 - Dashboard: attempts, average/best score, score trend, in-progress attempts, progress per course calculated by the database.
-- Profile: edit your full name and preferred language. Your saved language is applied after sign-in.
+- Edit your full name and preferred language in your profile. Your saved language is applied after sign-in.
 
 **Administrators** (`/admin`)
 - Create, edit, delete, publish/unpublish courses, chapters, resources (lectures, summaries, previous exams) and quizzes.
 - Upload files to Supabase Storage (PDF, PPT/PPTX, DOC/DOCX, images; 50 MB max).
 - Question bank editor (MCQ with 2–8 options, true/false, points, explanation).
-- Quiz analytics: count finalized attempts that presented each question and show the percentage correct, including unanswered questions in the denominator. The quiz editor also lists individual attempts.
+- Quiz analytics count finalized attempts that presented each question and show the percentage correct, including unanswered questions in the denominator. The quiz editor also lists individual attempts.
 - Attach private PNG, JPEG, or WebP images up to 5 MB to quiz questions.
 - Reorder chapters, resources, and questions. Select courses or course items for bulk publication, filter the question bank, and duplicate quizzes as drafts.
 - Import questions from **CSV** or **JSON** (validated in the browser *and* again in the database; all-or-nothing).
@@ -51,7 +51,7 @@ See **[PLAN.md](PLAN.md)** for the architecture and implementation plan, and
 - Arabic (default, RTL) and English (LTR) with logical CSS properties; light and dark mode.
 - Responsive from 320 px phones to desktops.
 - Low bandwidth: system fonts only, route-level code splitting, cached queries, debounced search, ~20 KB gzip app shell + shared vendor chunks.
-- Offline: after the production app loads online once, the app shell and public demo files can load from cache. Private Supabase data, signed files, and live quizzes require a connection.
+- After the production app loads online once, the app shell and public demo files can load from cache. Private Supabase data, signed files, and live quizzes require a connection.
 - Accessibility: skip link, landmarks, labelled form controls, native `<dialog>`, ARIA tabs with keyboard navigation, progress bars, live regions, visible focus, reduced-motion support.
 - Loading, empty and error states on every data view.
 
@@ -276,10 +276,10 @@ The admin UI offers a downloadable CSV template.
 
 ## Testing summary
 
-- `npm test` — 46 unit/component tests (import parsing & validation, stats, timer clock-skew correction,
+- `npm test` — 52 unit/component tests (import parsing & validation, stats, timer clock-skew correction,
   search sanitizing, error mapping, i18n parity/RTL switching, UI states, tabs keyboard support, page states,
   and guards that no privileged key or answer-key table is used by student code).
-- `npm run test:db` — 97 SQL assertions: RLS for anon/student/admin, answer-key protection, role escalation,
+- `npm run test:db` — 125 SQL assertions: RLS for anon/student/admin, answer-key protection, role escalation,
   exam/practice flows, server grading, deadline expiry, randomized subsets, mistakes/bookmarks, admin import
   validation and rollback, storage policies, cascade deletes, demo clean-up.
-- `npm run test:e2e` — browser smoke test of the main student and admin journeys against a real (local) Supabase stack.
+- `npm run test:e2e` — browser smoke test of the main student and admin journeys against local Supabase. The smoke test also runs axe checks in Arabic and English, light and dark mode.

@@ -12,7 +12,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       onClick={onClick}
       className={`rounded-full px-4 py-1.5 text-sm font-medium ring-1 transition-colors ${
         active
-          ? 'bg-indigo-600 text-white ring-indigo-600 dark:bg-indigo-500 dark:text-slate-950'
+          ? 'bg-indigo-600 text-white ring-indigo-600 dark:bg-indigo-400 dark:text-slate-950'
           : 'bg-white text-slate-700 ring-slate-300 hover:bg-indigo-50 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-800'
       }`}
     >
@@ -81,7 +81,7 @@ export default function CoursesPage() {
               const y = years.data?.find((x) => x.id === c.year_id)
               return (
                 <li key={c.id}>
-                  <CourseCard course={c} yearName={y ? pick(y, 'name') : undefined} />
+                  <CourseCard heading="h2" course={c} yearName={y ? pick(y, 'name') : undefined} />
                 </li>
               )
             })}

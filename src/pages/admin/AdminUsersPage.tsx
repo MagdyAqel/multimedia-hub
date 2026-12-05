@@ -40,13 +40,13 @@ export default function AdminUsersPage() {
                 return (
                   <tr key={p.id}>
                     <td className="px-4 py-3 font-medium">
-                      {p.full_name || '—'} {self && <span className="text-slate-500">{t('admin.you')}</span>}
+                      {p.full_name || '—'} {self && <span className="text-slate-600 dark:text-slate-400">{t('admin.you')}</span>}
                     </td>
                     <td className="px-4 py-3" dir="ltr">{p.email}</td>
                     <td className="px-4 py-3">
                       <Badge tone={p.role === 'admin' ? 'purple' : 'slate'}>{t(p.role === 'admin' ? 'admin.role.admin' : 'admin.role.student')}</Badge>
                     </td>
-                    <td className="px-4 py-3 text-slate-500">{formatDate(p.created_at)}</td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{formatDate(p.created_at)}</td>
                     <td className="px-4 py-3 text-end">
                       {!self && (
                         <Button

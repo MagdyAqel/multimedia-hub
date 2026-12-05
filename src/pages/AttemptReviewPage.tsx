@@ -60,7 +60,7 @@ export default function AttemptReviewPage() {
       <Card className="flex flex-col items-center gap-6 p-6 sm:flex-row">
         <ScoreRing value={pct} />
         <div className="flex-1 space-y-2 text-center sm:text-start">
-          <p className="text-sm text-slate-500">{t('quiz.result')}</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">{t('quiz.result')}</p>
           <h1 className="text-2xl font-bold">{pick(r.quiz, 'title')}</h1>
           <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
             <Badge tone="indigo">

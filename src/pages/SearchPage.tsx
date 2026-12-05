@@ -91,7 +91,7 @@ export default function SearchPage() {
           <EmptyState icon="search" title={t('search.empty')} />
         ) : (
           <>
-            <p className="mb-3 text-sm text-slate-500">{t('search.results', { n: results.data?.pages[0]?.count ?? rows.length })}</p>
+            <p className="mb-3 text-sm text-slate-600 dark:text-slate-400">{t('search.results', { n: results.data?.pages[0]?.count ?? rows.length })}</p>
             <ul className="space-y-3">
               {rows.map((r) => (
                 <ResourceItem

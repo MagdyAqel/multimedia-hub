@@ -156,8 +156,8 @@ function Player({ payload, fetchedAt }: { payload: AttemptPayload; fetchedAt: nu
       <div className="sticky top-16 z-20 -mx-4 mb-6 border-b border-slate-200 bg-slate-50/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border dark:border-slate-800 dark:bg-slate-950/95">
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate font-semibold">{pick(payload.quiz, 'title')}</p>
-            <p className="text-xs text-slate-500">
+            <h1 className="truncate font-semibold">{pick(payload.quiz, 'title')}</h1>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               {isExam ? t('quiz.examMode') : t('quiz.practiceMode')} · {t('quiz.answered', { n: answeredCount })} /{' '}
               {total}
             </p>
@@ -196,8 +196,8 @@ function Player({ payload, fetchedAt }: { payload: AttemptPayload; fetchedAt: nu
           <div className="flex items-center gap-2">
             <Badge tone="indigo">{t('quiz.question', { n: index + 1, total })}</Badge>
             <Badge>{t('common.points', { n: q.points })}</Badge>
-            {pending[q.id] && <span className="text-xs text-slate-500">{t('quiz.saving')}</span>}
-            {isExam && !pending[q.id] && answers[q.id] && <span className="text-xs text-emerald-600">{t('quiz.saved')}</span>}
+            {pending[q.id] && <span className="text-xs text-slate-600 dark:text-slate-400">{t('quiz.saving')}</span>}
+            {isExam && !pending[q.id] && answers[q.id] && <span className="text-xs text-emerald-700 dark:text-emerald-300">{t('quiz.saved')}</span>}
           </div>
           <BookmarkQuestionButton key={q.id} questionId={q.id} initial={q.bookmarked} />
         </div>

@@ -26,7 +26,7 @@ function PublishBadge({ table, row, label }: { table: 'chapters' | 'resources' |
       type="button"
       disabled={upsert.isPending}
       onClick={() => upsert.mutate({ id: row.id, is_published: !row.is_published })}
-      aria-label={`${row.is_published ? t('admin.unpublish') : t('admin.publish')}: ${label}`}
+      aria-label={`${t(row.is_published ? 'common.published' : 'common.draft')} · ${row.is_published ? t('admin.unpublish') : t('admin.publish')}: ${label}`}
     >
       <Badge tone={row.is_published ? 'green' : 'slate'}>{row.is_published ? t('common.published') : t('common.draft')}</Badge>
     </button>
@@ -84,7 +84,7 @@ export default function AdminCourseEditorPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/admin/courses" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-indigo-700">
+      <Link to="/admin/courses" className="inline-flex items-center gap-1 text-sm text-slate-600 hover:text-indigo-700 dark:text-slate-400">
         <Icon name="chevron" directional className="size-4 rotate-180" />
         {t('admin.courses')}
       </Link>
@@ -162,7 +162,7 @@ export default function AdminCourseEditorPage() {
                   <PublicationCheckbox selection={resourceSelection} id={r.id} label={pick(r, 'title')} />
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{pick(r, 'title')}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-600 dark:text-slate-400">
                       {t(`resource.kind.${r.kind}` as TranslationKey)}
                       {ch ? ` · ${pick(ch, 'title')}` : ''}
                       {r.file_name ? ` · ${r.file_name}` : ''}

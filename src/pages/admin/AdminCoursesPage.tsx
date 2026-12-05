@@ -65,7 +65,7 @@ export default function AdminCoursesPage() {
                       <button
                         type="button"
                         onClick={() => publish.mutate({ id: c.id, is_published: !c.is_published })}
-                        aria-label={`${c.is_published ? t('admin.unpublish') : t('admin.publish')}: ${pick(c, 'title')}`}
+                        aria-label={`${t(c.is_published ? 'common.published' : 'common.draft')} · ${c.is_published ? t('admin.unpublish') : t('admin.publish')}: ${pick(c, 'title')}`}
                       >
                         <Badge tone={c.is_published ? 'green' : 'slate'}>{c.is_published ? t('common.published') : t('common.draft')}</Badge>
                       </button>

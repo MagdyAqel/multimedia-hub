@@ -77,7 +77,7 @@ export default function CourseDetailPage() {
 
   return (
     <div>
-      <nav aria-label="breadcrumb" className="mb-4 text-sm text-slate-500">
+      <nav aria-label="breadcrumb" className="mb-4 text-sm text-slate-600 dark:text-slate-400">
         <Link to="/courses" className="inline-flex items-center gap-1 hover:text-indigo-700 dark:hover:text-indigo-300">
           <Icon name="chevron" directional className="size-4 rotate-180" />
           {t('nav.courses')}

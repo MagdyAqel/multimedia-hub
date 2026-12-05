@@ -12,7 +12,7 @@ const accents: Record<string, string> = {
   sky: 'from-sky-500 to-indigo-500',
 }
 
-export function CourseCard({ course, yearName }: { course: Course; yearName?: string }) {
+export function CourseCard({ course, yearName, heading: Heading = 'h3' }: { course: Course; yearName?: string; heading?: 'h2' | 'h3' }) {
   const { t, pick } = useI18n()
   return (
     <Link
@@ -20,14 +20,14 @@ export function CourseCard({ course, yearName }: { course: Course; yearName?: st
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
     >
       <div className={`flex h-20 items-end bg-gradient-to-br p-4 ${accents[course.color] ?? accents.indigo}`}>
-        <span className="rounded-lg bg-white/20 px-2 py-0.5 font-mono text-sm font-semibold text-white backdrop-blur" dir="ltr">
+        <span className="rounded-lg bg-slate-950/70 px-2 py-0.5 font-mono text-sm font-semibold text-white" dir="ltr">
           {course.code}
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="font-semibold text-slate-900 group-hover:text-indigo-700 dark:text-white dark:group-hover:text-indigo-300">
+        <Heading className="font-semibold text-slate-900 group-hover:text-indigo-700 dark:text-white dark:group-hover:text-indigo-300">
           {pick(course, 'title')}
-        </h3>
+        </Heading>
         <p className="line-clamp-2 text-sm text-slate-600 dark:text-slate-400">{pick(course, 'description')}</p>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
           {yearName && <Badge tone="indigo">{yearName}</Badge>}

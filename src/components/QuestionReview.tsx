@@ -68,7 +68,7 @@ export function QuestionReview({
               <span className="flex-1" dir="auto">
                 {o.label}
               </span>
-              {chosen && <span className="text-xs font-medium text-slate-500">{t('quiz.yourAnswer')}</span>}
+              {chosen && <span className="text-xs font-medium text-slate-600 dark:text-slate-400">{t('quiz.yourAnswer')}</span>}
               {good && (
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                   <Icon name="check" className="size-4" />

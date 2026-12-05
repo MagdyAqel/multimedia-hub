@@ -16,7 +16,7 @@ function StatTile({ icon, label, value }: { icon: IconName; label: string; value
         <Icon name={icon} />
       </span>
       <div>
-        <p className="text-sm text-slate-500 dark:text-slate-400">{label}</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400">{label}</p>
         <p className="text-2xl font-bold" dir="ltr">
           {value}
         </p>
@@ -87,7 +87,7 @@ export default function DashboardPage() {
           ) : progressQuery.isError ? (
             <ErrorState error={progressQuery.error} onRetry={() => void progressQuery.refetch()} />
           ) : progress.length === 0 ? (
-            <p className="text-sm text-slate-500">{t('dashboard.noProgress')}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">{t('dashboard.noProgress')}</p>
           ) : (
             <ul className="space-y-4">
               {progress.map((p) => {
@@ -99,7 +99,7 @@ export default function DashboardPage() {
                       <Link to={`/courses/${p.course_id}`} className="truncate font-medium hover:underline">
                         {label}
                       </Link>
-                      <span className="shrink-0 text-slate-500">{t('common.of', { a: p.done, b: p.total })}</span>
+                      <span className="shrink-0 text-slate-600 dark:text-slate-400">{t('common.of', { a: p.done, b: p.total })}</span>
                     </div>
                     <ProgressBar value={p.percent} label={label} />
                   </li>
@@ -140,7 +140,7 @@ export default function DashboardPage() {
                       </Badge>
                     </td>
                     <td className="px-4 py-3" dir="ltr">{percent(a.score, a.max_score)}%</td>
-                    <td className="px-4 py-3 text-slate-500">{formatDate(a.submitted_at ?? a.started_at)}</td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{formatDate(a.submitted_at ?? a.started_at)}</td>
                     <td className="px-4 py-3 text-end">
                       <Link to={`/attempts/${a.id}/review`} className="font-medium text-indigo-700 hover:underline dark:text-indigo-300">
                         {t('quiz.review')}

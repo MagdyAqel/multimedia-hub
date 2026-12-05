@@ -11,6 +11,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { createAccessibilityAudit } from './accessibility.mjs'
 
 // CommonJS resolution so a globally installed Playwright (NODE_PATH) also works.
 const { chromium } = createRequire(import.meta.url)('playwright')
@@ -27,6 +28,7 @@ const browser = await chromium.launch({ executablePath: process.env.E2E_CHROMIUM
 const context = await browser.newContext({ viewport: { width: 1280, height: 860 } })
 const page = await context.newPage()
 const consoleErrors = []
+const accessibility = createAccessibilityAudit()
 page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()))
 page.on('pageerror', (e) => consoleErrors.push(String(e)))
 const step = (s) => console.log(`• ${s}`)
@@ -39,9 +41,10 @@ try {
   if ((await page.getAttribute('html', 'dir')) !== 'rtl') throw new Error('expected RTL by default')
   await page.getByText('[تجريبي] مقدمة في أنظمة الوسائط المتعددة').first().waitFor()
   await shot('01-home-ar')
+  await accessibility.check(page, 'Home')
 
   step('switch to English')
-  await page.getByRole('button', { name: 'تغيير اللغة إلى الإنجليزية' }).click()
+  await page.getByRole('button', { name: /تغيير اللغة إلى الإنجليزية/ }).click()
   if ((await page.getAttribute('html', 'dir')) !== 'ltr') throw new Error('expected LTR after toggle')
 
   step('sign up a student (real Supabase Auth)')
@@ -55,11 +58,13 @@ try {
   step('browse courses filtered by year, open a course')
   await page.goto(`${BASE}/courses`)
   await page.getByRole('button', { name: 'First Year' }).click()
+  await accessibility.check(page, 'Course catalog')
   await page.getByRole('link', { name: /Introduction to Multimedia Systems/ }).click()
   await page.getByRole('heading', { name: /Introduction to Multimedia Systems/ }).waitFor()
   await page.getByText('[DEMO] Lecture 1 – Media types').waitFor()
   if (await page.getByText('Lecture 3 (draft').count()) throw new Error('draft resource leaked to student')
   await shot('02-course')
+  await accessibility.check(page, 'Course resources')
 
   step('preview a PDF')
   await page.getByRole('button', { name: 'Preview' }).first().click()
@@ -70,11 +75,14 @@ try {
   await page.goto(`${BASE}/search`)
   await page.getByLabel('Search').fill('summary')
   await page.getByText('[DEMO] Summary – Sampling & quantization').waitFor()
+  await accessibility.check(page, 'Resource search')
 
   step('exam mode: answer, submit, server grading, review')
   await page.goto(`${BASE}/courses/d0000000-0000-4000-8000-000000000001`)
   await page.getByRole('tab', { name: /Quizzes/ }).click()
   await page.getByRole('link', { name: /Multimedia fundamentals quiz/ }).click()
+  await page.getByRole('button', { name: 'Start' }).first().waitFor()
+  await accessibility.check(page, 'Quiz introduction')
   await page.getByRole('button', { name: 'Start' }).nth(1).click()
   await page.getByRole('timer').waitFor()
   for (let i = 0; i < 5; i++) {
@@ -86,10 +94,12 @@ try {
   const timerText = (await page.getByRole('timer').innerText()).trim()
   if (timerText === '5:00') throw new Error('exam countdown is not ticking')
   await shot('03-exam')
+  await accessibility.check(page, 'Exam question')
   await page.getByRole('button', { name: 'Submit' }).last().click()
   await page.locator('dialog').getByRole('button', { name: 'Submit' }).click()
   await page.getByRole('heading', { name: 'Answer review' }).waitFor()
   await shot('04-review')
+  await accessibility.check(page, 'Attempt review')
 
   step('practice mode gives immediate feedback')
   await page.getByRole('link', { name: 'Try again' }).click()
@@ -104,8 +114,17 @@ try {
   await page.goto(`${BASE}/dashboard`)
   await page.getByText('Quizzes taken').waitFor()
   await shot('06-dashboard')
+  await accessibility.check(page, 'Dashboard')
   await page.goto(`${BASE}/mistakes`)
   await page.getByRole('heading', { name: 'Mistakes review' }).waitFor()
+  await accessibility.check(page, 'Mistakes review')
+
+  await page.goto(`${BASE}/profile`)
+  await page.getByLabel('Full name').waitFor()
+  await accessibility.check(page, 'Profile')
+  await page.goto(`${BASE}/bookmarks`)
+  await page.getByRole('tab', { name: 'Saved questions' }).waitFor()
+  await accessibility.check(page, 'Bookmarks')
 
   step('students cannot open the admin area')
   await page.goto(`${BASE}/admin/courses`)
@@ -116,6 +135,7 @@ try {
   await page.reload()
   await page.getByRole('button', { name: 'New course' }).waitFor()
   await page.getByText('[DEMO] Graduation Project (draft – unpublished)').waitFor()
+  await accessibility.check(page, 'Admin courses')
 
   step('admin creates a course, uploads a PDF to Storage, creates a quiz and imports questions')
   await page.getByRole('button', { name: 'New course' }).click()
@@ -132,6 +152,7 @@ try {
   await page.getByLabel('Published (visible to students)').check()
   await page.getByRole('button', { name: 'Save' }).click()
   await page.getByText('demo-lecture.pdf').waitFor()
+  await accessibility.check(page, 'Admin course editor')
   await page.getByRole('button', { name: 'New quiz' }).click()
   await page.getByLabel('Title (Arabic)').fill('اختبار مستورد')
   await page.getByLabel('Title (English)').fill('Imported quiz')
@@ -151,6 +172,7 @@ try {
   await page.getByRole('button', { name: 'Close' }).last().click()
   await page.getByText('2+2?').waitFor()
   await shot('07-admin-quiz')
+  await accessibility.check(page, 'Admin quiz editor')
 
   step('uploaded file is served through a signed Storage URL')
   await page.goto(`${BASE}/search`)
@@ -168,16 +190,20 @@ try {
   await page.getByText(email).waitFor()
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   await shot('08-admin-users-dark')
+  await accessibility.check(page, 'Admin users')
 
   step('mobile layout (Arabic)')
-  await page.getByRole('button', { name: 'Switch language to Arabic' }).click()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${BASE}/courses`)
+  await page.getByRole('heading', { name: 'Courses', exact: true }).waitFor()
+  await page.getByRole('button', { name: /Switch language to Arabic/ }).click()
   await page.getByRole('button', { name: 'القائمة' }).click()
   await shot('09-mobile-ar-dark')
+  await accessibility.check(page, 'Mobile catalog and navigation')
 
   const relevant = consoleErrors.filter((e) => !/favicon|ERR_ABORTED/.test(e))
   if (relevant.length) throw new Error(`console errors:\n${relevant.join('\n')}`)
+  accessibility.assertClean()
   console.log('✔ e2e smoke test passed')
 } catch (e) {
   await shot('failure').catch(() => {})

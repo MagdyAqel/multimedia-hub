@@ -8,7 +8,7 @@ const btn =
 export function LanguageToggle() {
   const { t, toggleLocale, locale } = useI18n()
   return (
-    <button type="button" className={btn} onClick={toggleLocale} aria-label={t('toggle.languageLabel')}>
+    <button type="button" className={btn} onClick={toggleLocale} aria-label={`${t('toggle.language')} — ${t('toggle.languageLabel')}`}>
       <Icon name="globe" />
       <span lang={locale === 'ar' ? 'en' : 'ar'}>{t('toggle.language')}</span>
     </button>
