@@ -356,6 +356,11 @@ isOneToOne: false
 "_save_question":
 { Args: { "p_q": Json,"p_quiz_id": string }; Returns: string
                            },
+"admin_quiz_question_stats":
+{ Args: { "p_quiz_id": string }; Returns: {
+              "attempt_count": number,"percent_correct": number,"question_id": string
+            }[]
+                           },
 "admin_save_question":
 { Args: { "p_question": Json,"p_quiz_id": string }; Returns: string
                            },

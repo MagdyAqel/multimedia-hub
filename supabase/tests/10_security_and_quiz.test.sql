@@ -118,6 +118,10 @@ reset role;
 -- ===========================================================================
 select tests.as_user(:student1);
 set role authenticated;
+select tests.throws(
+  $$select * from public.admin_quiz_question_stats('d3000000-0000-4000-8000-000000000001')$$,
+  'FORBIDDEN', 'students cannot read question analytics'
+);
 select tests.ok((select count(*) from public.profiles) = 1, 'student sees only their own profile');
 select tests.throws($$update public.profiles set role = 'admin' where id = auth.uid()$$,
                     'permission denied', 'student cannot promote themselves to admin');
@@ -298,6 +302,25 @@ reset role;
 -- ===========================================================================
 select tests.as_user(:admin);
 set role authenticated;
+select tests.ok(
+  (select count(*) from public.admin_quiz_question_stats(:quiz1)) = 5,
+  'admin analytics includes all questions in the selected quiz'
+);
+select tests.ok(
+  (select bool_and(attempt_count >= 1 and percent_correct between 0 and 100)
+   from public.admin_quiz_question_stats(:quiz1)),
+  'admin analytics counts finalized attempts and reports a bounded correct percentage'
+);
+select tests.ok(
+  (select attempt_count = 1 and percent_correct = 100 from public.admin_quiz_question_stats(:quiz1)
+   where question_id = 'd4000000-0000-4000-8000-000000000001'),
+  'analytics excludes open attempts and counts the finalized correct answer'
+);
+select tests.ok(
+  (select attempt_count = 1 and percent_correct = 0 from public.admin_quiz_question_stats(:quiz1)
+   where question_id = 'd4000000-0000-4000-8000-000000000004'),
+  'analytics counts unanswered presented questions in the denominator'
+);
 select tests.ok((select count(*) from public.courses) = 5, 'admin sees unpublished courses');
 select tests.ok((select count(*) from public.profiles) = 3, 'admin can list all users');
 select tests.ok((select count(*) from public.question_options) > 0, 'admin can read the answer key');

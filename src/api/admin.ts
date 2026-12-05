@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../lib/auth'
 import type { Tables, TablesInsert, TablesUpdate } from '../lib/database.types'
 import { unwrap } from '../lib/errors'
@@ -130,7 +130,10 @@ export function useSaveQuestion(quizId: string) {
   return useMutation({
     mutationFn: async (q: QuestionDraft) =>
       unwrap(await supabase.rpc('admin_save_question', { p_quiz_id: quizId, p_question: { ...q } })),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'questions', quizId] }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: ['admin', 'questions', quizId] }),
+      qc.invalidateQueries({ queryKey: ['admin', 'quiz-question-stats', quizId] }),
+    ]),
   })
 }
 
@@ -141,7 +144,10 @@ export function useDeleteQuestion(quizId: string) {
       const { error } = await supabase.from('questions').delete().eq('id', id)
       if (error) throw error
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'questions', quizId] }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: ['admin', 'questions', quizId] }),
+      qc.invalidateQueries({ queryKey: ['admin', 'quiz-question-stats', quizId] }),
+    ]),
   })
 }
 
@@ -150,7 +156,10 @@ export function useImportQuestions(quizId: string) {
   return useMutation({
     mutationFn: async (questions: ImportQuestion[]) =>
       unwrap(await supabase.rpc('import_questions', { p_quiz_id: quizId, p_questions: questions.map((question) => ({ ...question, options: question.options.map((option) => ({ ...option })) })) })),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'questions', quizId] }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: ['admin', 'questions', quizId] }),
+      qc.invalidateQueries({ queryKey: ['admin', 'quiz-question-stats', quizId] }),
+    ]),
   })
 }
 
@@ -181,4 +190,31 @@ export type { Chapter }
 
 export async function removeCourseFile(path: string) {
   await supabase.storage.from(STORAGE_BUCKET).remove([path])
+}
+
+export function useQuizQuestionStats(quizId: string | undefined) {
+  return useQuery({
+    queryKey: ['admin', 'quiz-question-stats', quizId],
+    enabled: !!quizId,
+    queryFn: async () => unwrap(await supabase.rpc('admin_quiz_question_stats', { p_quiz_id: quizId! })),
+  })
+}
+
+const ATTEMPT_PAGE_SIZE = 25
+
+export function useQuizAttempts(quizId: string) {
+  return useInfiniteQuery({
+    queryKey: ['admin', 'quiz-attempts', quizId],
+    initialPageParam: 0,
+    queryFn: async ({ pageParam, signal }) =>
+      unwrap(await supabase.from('quiz_attempts')
+        .select('id,mode,started_at,submitted_at,score,max_score,profiles(full_name)')
+        .eq('quiz_id', quizId)
+        .order('started_at', { ascending: false })
+        .order('id')
+        .range(pageParam, pageParam + ATTEMPT_PAGE_SIZE - 1)
+        .abortSignal(signal)),
+    getNextPageParam: (last, _pages, offset) =>
+      last.length === ATTEMPT_PAGE_SIZE ? offset + last.length : undefined,
+  })
 }

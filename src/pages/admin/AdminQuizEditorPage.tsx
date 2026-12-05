@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { useDeleteQuestion, useQuestionsWithKey } from '../../api/admin'
+import { useDeleteQuestion, useQuestionsWithKey, useQuizQuestionStats } from '../../api/admin'
 import { useChapters, useCourses, useQuiz } from '../../api/catalog'
 import { QuestionReview } from '../../components/QuestionReview'
 import { Badge, Button, Card, Dialog, EmptyState, ErrorState, Icon, LoadingState } from '../../components/ui'
@@ -11,6 +11,7 @@ import NotFoundPage from '../NotFoundPage'
 import { QuizForm } from './forms'
 import { ImportQuestions } from './ImportQuestions'
 import { QuestionForm } from './QuestionForm'
+import { QuizAttempts } from './QuizAttempts'
 
 type Editing = { type: 'quiz' } | { type: 'question'; question?: QuestionWithKey } | { type: 'import' } | null
 
@@ -21,6 +22,8 @@ export default function AdminQuizEditorPage() {
   const courses = useCourses()
   const chapters = useChapters(quiz.data?.course_id)
   const questions = useQuestionsWithKey(quizId)
+  const stats = useQuizQuestionStats(quizId)
+  const statsByQuestion = new Map(stats.data?.map((row) => [row.question_id, row]))
   const del = useDeleteQuestion(quizId ?? '')
   const [editing, setEditing] = useState<Editing>(null)
 
@@ -72,6 +75,8 @@ export default function AdminQuizEditorPage() {
             </Button>
           </div>
         </div>
+        {stats.isPending && <LoadingState rows={1} />}
+        {stats.isError && <ErrorState error={stats.error} onRetry={() => void stats.refetch()} />}
         {questions.isPending ? (
           <LoadingState rows={3} />
         ) : questions.isError ? (
@@ -80,41 +85,52 @@ export default function AdminQuizEditorPage() {
           <EmptyState icon="quiz" title={t('admin.noQuestions')} />
         ) : (
           <div className="space-y-4">
-            {questions.data.map((qq, i) => (
-              <QuestionReview
-                key={qq.id}
-                index={i + 1}
-                prompt={qq.prompt}
-                options={qq.question_options}
-                explanation={qq.explanation}
-                header={
-                  <>
-                    <Badge tone="purple">{qq.type === 'mcq' ? t('admin.type.mcq') : t('admin.type.true_false')}</Badge>
-                    <Badge>{t('common.points', { n: qq.points })}</Badge>
+            {questions.data.map((qq, i) => {
+              const analytics = statsByQuestion.get(qq.id)
+              return (
+                <QuestionReview
+                  key={qq.id}
+                  index={i + 1}
+                  prompt={qq.prompt}
+                  options={qq.question_options}
+                  explanation={qq.explanation}
+                  header={
+                    <>
+                      <Badge tone="purple">{qq.type === 'mcq' ? t('admin.type.mcq') : t('admin.type.true_false')}</Badge>
+                      <Badge>{t('common.points', { n: qq.points })}</Badge>
+                      {analytics && (
+                        <Badge>{t('admin.questionPerformance', {
+                          n: analytics.attempt_count,
+                          percent: analytics.percent_correct,
+                        })}</Badge>
+                    )}
                   </>
                 }
-                actions={
-                  <div className="flex gap-1">
-                    <Button variant="ghost" size="sm" onClick={() => setEditing({ type: 'question', question: qq })} aria-label={`${t('common.edit')} #${i + 1}`}>
-                      <Icon name="edit" className="size-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label={`${t('common.delete')} #${i + 1}`}
-                      onClick={() => {
-                        if (window.confirm(t('common.confirmDelete', { name: qq.prompt.slice(0, 60) }))) del.mutate(qq.id)
-                      }}
-                    >
-                      <Icon name="trash" className="size-4 text-rose-600" />
-                    </Button>
-                  </div>
-                }
-              />
-            ))}
+                  actions={
+                    <div className="flex gap-1">
+                      <Button variant="ghost" size="sm" onClick={() => setEditing({ type: 'question', question: qq })} aria-label={`${t('common.edit')} #${i + 1}`}>
+                        <Icon name="edit" className="size-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`${t('common.delete')} #${i + 1}`}
+                        onClick={() => {
+                          if (window.confirm(t('common.confirmDelete', { name: qq.prompt.slice(0, 60) }))) del.mutate(qq.id)
+                        }}
+                      >
+                        <Icon name="trash" className="size-4 text-rose-600" />
+                      </Button>
+                    </div>
+                  }
+                />
+              )
+            })}
           </div>
         )}
       </section>
+
+      <QuizAttempts quizId={q.id} />
 
       <Dialog
         open={editing !== null}
