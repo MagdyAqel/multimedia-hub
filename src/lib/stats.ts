@@ -29,27 +29,10 @@ export function computeStudentStats(rows: QuizAttemptRow[], trendLength = 10): S
   }
 }
 
-export interface CourseProgress {
-  courseId: string
-  done: number
-  total: number
-  percent: number
-}
-
-/** Combine published resources per course with the student's completed resource ids. */
-export function computeCourseProgress(
-  resources: { id: string; course_id: string }[],
-  completedIds: Set<string>,
-): CourseProgress[] {
-  const map = new Map<string, CourseProgress>()
-  for (const r of resources) {
-    const entry = map.get(r.course_id) ?? { courseId: r.course_id, done: 0, total: 0, percent: 0 }
-    entry.total++
-    if (completedIds.has(r.id)) entry.done++
-    map.set(r.course_id, entry)
-  }
-  return [...map.values()]
-    .map((e) => ({ ...e, percent: e.total ? Math.round((e.done / e.total) * 100) : 0 }))
-    .filter((e) => e.done > 0)
+/** Rank started courses from the server's aggregate rows. */
+export function rankCourseProgress(rows: { course_id: string; done: number; total: number }[]) {
+  return rows
+    .filter((row) => row.done > 0)
+    .map((row) => ({ ...row, percent: percent(row.done, row.total) }))
     .sort((a, b) => b.percent - a.percent)
 }

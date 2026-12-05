@@ -101,6 +101,7 @@ select tests.ok(
   'resource search cannot match unpublished resources'
 );
 select tests.ok(not exists (select 1 from public.quizzes where not is_published), 'anon never sees draft quizzes');
+select tests.throws('select * from public.get_my_progress()', 'permission denied', 'anonymous visitors cannot read progress');
 select tests.throws('select * from public.questions', 'permission denied', 'anon cannot read questions');
 select tests.throws('select * from public.question_options', 'permission denied', 'anon cannot read answer options');
 select tests.throws('select * from public.profiles', 'permission denied', 'anon cannot read profiles');
@@ -253,6 +254,18 @@ insert into public.resource_progress (user_id, resource_id) values (auth.uid(), 
 insert into public.resource_bookmarks (user_id, resource_id) values (auth.uid(), 'd2000000-0000-4000-8000-000000000001');
 select tests.throws($$insert into public.resource_progress (user_id, resource_id) values (auth.uid(), 'd2000000-0000-4000-8000-000000000008')$$,
                     'row-level security', 'cannot track progress on a draft resource');
+
+select tests.ok(
+  (select done = 1 and total = (select count(*) from public.resources where course_id = p.course_id)
+   from public.get_my_progress() p where p.course_id = 'd0000000-0000-4000-8000-000000000001'),
+  'progress counts the caller’s completions and only visible resources'
+);
+select tests.as_user(:student2);
+select tests.ok(
+  not exists (select 1 from public.get_my_progress() where done > 0),
+  'progress excludes completions belonging to another account'
+);
+select tests.as_user(:student1);
 
 -- ===========================================================================
 -- 6. Randomized subset quiz

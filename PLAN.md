@@ -97,7 +97,8 @@ src/
 10. Generate TypeScript database types from the migrated local Supabase stack (`npm run db:types`).
 11. Account profile with full name and a language preference synced on sign-in.
 12. Server-side resource pagination and indexed substring search across both languages.
-13. ⏭ Later: Edge-Function-based analytics, PWA/offline cache, rich-text explanations, per-question images, e2e tests against a staging project.
+13. Dashboard resource progress aggregated by a caller-scoped database RPC.
+14. ⏭ Later: Edge-Function-based analytics, PWA/offline cache, rich-text explanations, per-question images, e2e tests against a staging project.
 
 ## 7. Testing strategy
 

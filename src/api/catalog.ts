@@ -2,7 +2,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import { unwrap } from '../lib/errors'
 import { buildIlikeOr } from '../lib/search'
 import { STORAGE_BUCKET, supabase } from '../lib/supabase'
-import type { Course, Resource, ResourceKind } from '../lib/types'
+import type { Resource, ResourceKind } from '../lib/types'
 
 const LONG = 5 * 60_000
 
@@ -61,42 +61,12 @@ export function useChapters(courseId: string | undefined) {
   })
 }
 
-export interface ResourceFilters {
+const RESOURCE_PAGE_SIZE = 24
+
+interface ResourcePageFilters {
   courseId?: string
   kind?: ResourceKind | null
   search?: string
-  limit?: number
-}
-
-export type ResourceWithCourse = Resource & {
-  courses: Pick<Course, 'id' | 'code' | 'title_en' | 'title_ar'> | null
-}
-
-export function useResources(filters: ResourceFilters, enabled = true) {
-  return useQuery({
-    queryKey: ['resources', filters],
-    enabled,
-    staleTime: LONG,
-    placeholderData: keepPreviousData,
-    queryFn: async () => {
-      let q = supabase
-        .from('resources')
-        .select(`${RESOURCE_COLUMNS},courses(id,code,title_en,title_ar)`)
-        .order('sort_order')
-        .order('created_at', { ascending: false })
-        .limit(filters.limit ?? 100)
-      if (filters.courseId) q = q.eq('course_id', filters.courseId)
-      if (filters.kind) q = q.eq('kind', filters.kind)
-      const or = filters.search ? buildIlikeOr(filters.search, ['title_en', 'title_ar', 'description']) : null
-      if (or) q = q.or(or)
-      return unwrap(await q)
-    },
-  })
-}
-
-const RESOURCE_PAGE_SIZE = 24
-
-type ResourcePageFilters = Omit<ResourceFilters, 'limit'> & {
   excludeKind?: ResourceKind
   bookmarkedBy?: string
 }

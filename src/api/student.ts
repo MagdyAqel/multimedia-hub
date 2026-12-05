@@ -41,6 +41,15 @@ export function useMyCompletedResources() {
   })
 }
 
+export function useMyProgress() {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: ['me', 'progress', user?.id, 'totals'],
+    enabled: !!user,
+    queryFn: async () => unwrap(await supabase.rpc('get_my_progress')),
+  })
+}
+
 export function useMyCourseCompletionCount(courseId: string | undefined) {
   const { user } = useAuth()
   return useQuery({

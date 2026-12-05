@@ -6,7 +6,7 @@ import { formatBytes, formatDuration, percent, sanitizeFileName } from './format
 import { translate } from './i18n'
 import { clockOffset, remainingSeconds, timerTone } from './quizTimer'
 import { buildIlikeOr, sanitizeSearchTerm } from './search'
-import { computeCourseProgress, computeStudentStats } from './stats'
+import { rankCourseProgress, computeStudentStats } from './stats'
 import type { QuizAttemptRow } from './types'
 
 const t = (key: Parameters<typeof translate>[1], vars?: Record<string, string | number>) => translate('en', key, vars)
@@ -138,14 +138,14 @@ describe('stats', () => {
   })
 
   it('computes course progress for started courses', () => {
-    const p = computeCourseProgress(
-      [
-        { id: 'r1', course_id: 'c1' },
-        { id: 'r2', course_id: 'c1' },
-        { id: 'r3', course_id: 'c2' },
-      ],
-      new Set(['r1']),
-    )
-    expect(p).toEqual([{ courseId: 'c1', done: 1, total: 2, percent: 50 }])
+    const p = rankCourseProgress([
+      { course_id: 'c1', done: 1, total: 2 },
+      { course_id: 'c2', done: 0, total: 1 },
+      { course_id: 'c3', done: 2, total: 2 },
+    ])
+    expect(p).toEqual([
+      { course_id: 'c3', done: 2, total: 2, percent: 100 },
+      { course_id: 'c1', done: 1, total: 2, percent: 50 },
+    ])
   })
 })

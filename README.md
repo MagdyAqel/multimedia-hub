@@ -34,7 +34,7 @@ See **[PLAN.md](PLAN.md)** for the architecture and implementation plan, and
   - Randomized question order / random subset per attempt / shuffled options.
   - Automatic server-side grading and full answer review with explanations.
 - Bookmarks (questions and resources), incorrect-answer review, “practice my mistakes”.
-- Dashboard: attempts, average/best score, score trend, in-progress attempts, progress per course.
+- Dashboard: attempts, average/best score, score trend, in-progress attempts, progress per course calculated by the database.
 - Profile: edit your full name and preferred language. Your saved language is applied after sign-in.
 
 **Administrators** (`/admin`)

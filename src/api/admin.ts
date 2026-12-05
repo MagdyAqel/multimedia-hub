@@ -15,9 +15,12 @@ function useInvalidateCatalog() {
   const qc = useQueryClient()
   return () =>
     Promise.all(
-      ['courses', 'course', 'chapters', 'resources', 'quizzes', 'quiz', 'quiz-counts', 'admin'].map((k) =>
-        qc.invalidateQueries({ queryKey: [k] }),
-      ),
+      [
+        ...['courses', 'course', 'chapters', 'resources', 'quizzes', 'quiz', 'quiz-counts', 'admin'].map((k) =>
+          qc.invalidateQueries({ queryKey: [k] }),
+        ),
+        qc.invalidateQueries({ queryKey: ['me', 'progress'] }),
+      ],
     )
 }
 

@@ -1,13 +1,13 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router'
-import { useCourses, useResources } from '../api/catalog'
-import { useMyAttempts, useMyCompletedResources } from '../api/student'
+import { useCourses } from '../api/catalog'
+import { useMyAttempts, useMyProgress } from '../api/student'
 import { ScoreTrend } from '../components/ScoreTrend'
 import { Badge, Card, EmptyState, ErrorState, Icon, LoadingState, PageHeader, ProgressBar, type IconName } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { percent } from '../lib/format'
 import { useI18n } from '../lib/i18n'
-import { computeCourseProgress, computeStudentStats } from '../lib/stats'
+import { computeStudentStats, rankCourseProgress } from '../lib/stats'
 
 function StatTile({ icon, label, value }: { icon: IconName; label: string; value: string }) {
   return (
@@ -29,15 +29,12 @@ export default function DashboardPage() {
   const { t, pick, formatDate } = useI18n()
   const { profile, user } = useAuth()
   const attempts = useMyAttempts()
-  const completed = useMyCompletedResources()
+  const progressQuery = useMyProgress()
   const courses = useCourses()
-  const resources = useResources({ limit: 1000 })
 
   const stats = useMemo(() => computeStudentStats(attempts.data ?? []), [attempts.data])
-  const progress = useMemo(
-    () => computeCourseProgress(resources.data ?? [], completed.data ?? new Set()),
-    [resources.data, completed.data],
-  )
+  const progress = useMemo(() => rankCourseProgress(progressQuery.data ?? []), [progressQuery.data])
+  const completed = progressQuery.data?.reduce((sum, row) => sum + row.done, 0)
 
   const name = profile?.full_name || user?.email || ''
   if (attempts.isPending) return <LoadingState rows={4} />
@@ -52,7 +49,7 @@ export default function DashboardPage() {
         <StatTile icon="quiz" label={t('dashboard.attempts')} value={String(stats.attempts)} />
         <StatTile icon="chart" label={t('dashboard.average')} value={`${stats.averagePercent}%`} />
         <StatTile icon="target" label={t('dashboard.best')} value={`${stats.bestPercent}%`} />
-        <StatTile icon="check" label={t('dashboard.completed')} value={String(completed.data?.size ?? 0)} />
+        <StatTile icon="check" label={t('dashboard.completed')} value={completed == null ? '—' : String(completed)} />
       </div>
 
       {stats.inProgress.length > 0 && (
@@ -85,17 +82,21 @@ export default function DashboardPage() {
         </Card>
         <Card className="p-5">
           <h2 className="mb-4 font-semibold">{t('dashboard.byCourse')}</h2>
-          {progress.length === 0 ? (
+          {progressQuery.isPending ? (
+            <LoadingState rows={2} />
+          ) : progressQuery.isError ? (
+            <ErrorState error={progressQuery.error} onRetry={() => void progressQuery.refetch()} />
+          ) : progress.length === 0 ? (
             <p className="text-sm text-slate-500">{t('dashboard.noProgress')}</p>
           ) : (
             <ul className="space-y-4">
               {progress.map((p) => {
-                const c = courses.data?.find((x) => x.id === p.courseId)
-                const label = c ? `${c.code} · ${pick(c, 'title')}` : p.courseId
+                const c = courses.data?.find((x) => x.id === p.course_id)
+                const label = c ? `${c.code} · ${pick(c, 'title')}` : p.course_id
                 return (
-                  <li key={p.courseId}>
+                  <li key={p.course_id}>
                     <div className="mb-1 flex justify-between gap-2 text-sm">
-                      <Link to={`/courses/${p.courseId}`} className="truncate font-medium hover:underline">
+                      <Link to={`/courses/${p.course_id}`} className="truncate font-medium hover:underline">
                         {label}
                       </Link>
                       <span className="shrink-0 text-slate-500">{t('common.of', { a: p.done, b: p.total })}</span>

@@ -386,6 +386,11 @@ isOneToOne: false
 "get_incorrect_answers":
 { Args: { "p_limit"?: number }; Returns: Json
                            },
+"get_my_progress":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "course_id": string,"done": number,"total": number
+            }[]
+                           },
 "import_questions":
 { Args: { "p_questions": Json,"p_quiz_id": string }; Returns: number
                            },
