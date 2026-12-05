@@ -103,7 +103,8 @@ src/
 16. Private question images with short-lived Storage URLs issued through an attempt-scoped RPC.
 17. Rate-limited quiz starts and optional scheduled attempt maintenance.
 18. Offline app shell and public demo file caching for production builds.
-19. ⏭ Later: Edge-Function-based analytics, rich-text explanations, e2e tests against a staging project.
+19. Browser smoke test against the production build and Supabase in GitHub Actions.
+20. ⏭ Later: Edge-Function-based analytics, rich-text explanations, e2e tests against a staging project.
 
 ## 7. Testing strategy
 

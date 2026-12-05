@@ -153,7 +153,7 @@ Put your project's URL and anon key in `.env.local` and run `npm run dev`.
 | `npm run typecheck` | TypeScript project build (no emit) |
 | `npm test` | Unit + component tests (Vitest, jsdom) |
 | `npm run test:db` | Applies all migrations + seed to a throw-away PostgreSQL cluster and runs the SQL security/grading tests |
-| `npm run test:e2e` | Playwright smoke test against `npm run preview` + local Supabase (see header of `e2e/smoke.mjs`) |
+| `npm run test:e2e` | Playwright smoke test against `npm run preview` + local Supabase (install Chromium with `npx playwright install chromium`) (see header of `e2e/smoke.mjs`) |
 | `npm run db:types` | Regenerate the checked-in TypeScript database types from the running local Supabase stack after applying migrations |
 | `npm run db:start` / `npm run db:reset` | Start the local Supabase stack / re-apply migrations + seed |
 | `npm run demo:files` | Regenerate the demo PDF/PPTX files in `public/demo` (needs `reportlab`, `python-pptx`) |
@@ -235,7 +235,7 @@ Further admins can be managed from **Admin → Users**.
 4. Add the Vercel domain to the Supabase Auth URLs (step 2).
 
 ### 5. GitHub
-- CI (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build and database tests on every PR.
+- CI (`.github/workflows/ci.yml`) runs lint, type-check, unit tests, build, database tests, and the Playwright smoke test against local Supabase on every PR.
 - Recommended: protect `main` and require the CI checks.
 
 ---

@@ -5,7 +5,7 @@
  *   npm run build && npx vite preview --port 4173      (with .env.local pointing at the local stack)
  *   node e2e/smoke.mjs
  *
- * Requires the `playwright` package and a Chromium build. Promotes the test user
+ * Install Chromium with `npx playwright install chromium`. Promotes the test user
  * to admin through the local database URL (never run this against production).
  */
 import { execFileSync } from 'node:child_process'
@@ -23,7 +23,7 @@ const email = `student${RUN}@example.test`
 const password = 'demo-password-123'
 mkdirSync(SHOTS, { recursive: true })
 
-const browser = await chromium.launch()
+const browser = await chromium.launch({ executablePath: process.env.E2E_CHROMIUM_PATH })
 const context = await browser.newContext({ viewport: { width: 1280, height: 860 } })
 const page = await context.newPage()
 const consoleErrors = []
