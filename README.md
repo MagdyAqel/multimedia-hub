@@ -51,6 +51,7 @@ See **[PLAN.md](PLAN.md)** for the architecture and implementation plan, and
 - Arabic (default, RTL) and English (LTR) with logical CSS properties; light and dark mode.
 - Responsive from 320 px phones to desktops.
 - Low bandwidth: system fonts only, route-level code splitting, cached queries, debounced search, ~20 KB gzip app shell + shared vendor chunks.
+- Offline: after the production app loads online once, the app shell and public demo files can load from cache. Private Supabase data, signed files, and live quizzes require a connection.
 - Accessibility: skip link, landmarks, labelled form controls, native `<dialog>`, ARIA tabs with keyboard navigation, progress bars, live regions, visible focus, reduced-motion support.
 - Loading, empty and error states on every data view.
 

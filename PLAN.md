@@ -102,7 +102,8 @@ src/
 15. Admin ordering, bulk publication, question bank filters, and quiz duplication.
 16. Private question images with short-lived Storage URLs issued through an attempt-scoped RPC.
 17. Rate-limited quiz starts and optional scheduled attempt maintenance.
-18. ⏭ Later: Edge-Function-based analytics, PWA/offline cache, rich-text explanations, e2e tests against a staging project.
+18. Offline app shell and public demo file caching for production builds.
+19. ⏭ Later: Edge-Function-based analytics, rich-text explanations, e2e tests against a staging project.
 
 ## 7. Testing strategy
 
