@@ -35,6 +35,7 @@ See **[PLAN.md](PLAN.md)** for the architecture and implementation plan, and
   - Automatic server-side grading and full answer review with explanations.
 - Bookmarks (questions and resources), incorrect-answer review, “practice my mistakes”.
 - Dashboard: attempts, average/best score, score trend, in-progress attempts, progress per course.
+- Profile: edit your full name and preferred language. Your saved language is applied after sign-in.
 
 **Administrators** (`/admin`)
 - Create, edit, delete, publish/unpublish courses, chapters, resources (lectures, summaries, previous exams) and quizzes.

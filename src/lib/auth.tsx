@@ -2,6 +2,7 @@ import type { Session, User } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { unwrap } from './errors'
+import { useI18n } from './i18n'
 import { supabase } from './supabase'
 import type { Locale, Profile } from './types'
 
@@ -9,6 +10,8 @@ interface AuthValue {
   session: Session | null
   user: User | null
   profile: Profile | null
+  profileError: Error | null
+  retryProfile: () => void
   /** True until the initial session check finishes. */
   loading: boolean
   isAdmin: boolean
@@ -19,12 +22,15 @@ interface AuthValue {
   updatePassword: (password: string) => Promise<void>
 }
 
+export const profileKey = (userId: string | null) => ['me', 'profile', userId] as const
+
 const AuthContext = createContext<AuthValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [sessionLoading, setSessionLoading] = useState(true)
   const queryClient = useQueryClient()
+  const { setLocale } = useI18n()
 
   useEffect(() => {
     let active = true
@@ -50,21 +56,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient])
 
   const userId = session?.user.id ?? null
-  const profileQuery = useQuery({
-    queryKey: ['me', 'profile', userId],
+  const { data: profile, error: profileError, isPending: profilePending, refetch } = useQuery({
+    queryKey: profileKey(userId),
     enabled: !!userId,
     staleTime: 5 * 60_000,
     queryFn: async () =>
       unwrap(await supabase.from('profiles').select('*').eq('id', userId!).single()),
   })
 
+  const preferredLocale = profile?.preferred_locale
+  useEffect(() => {
+    if (userId && (preferredLocale === 'ar' || preferredLocale === 'en')) {
+      setLocale(preferredLocale)
+    }
+  }, [userId, preferredLocale, setLocale])
+
   const value = useMemo<AuthValue>(() => {
-    const profile = profileQuery.data ?? null
     return {
       session,
       user: session?.user ?? null,
-      profile,
-      loading: sessionLoading || (!!userId && profileQuery.isPending),
+      profile: profile ?? null,
+      profileError,
+      retryProfile: () => void refetch(),
+      loading: sessionLoading || (!!userId && profilePending),
       isAdmin: profile?.role === 'admin',
       async signIn(email, password) {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
@@ -97,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) throw error
       },
     }
-  }, [session, sessionLoading, userId, profileQuery.data, profileQuery.isPending, queryClient])
+  }, [session, sessionLoading, userId, profile, profileError, profilePending, refetch, queryClient])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

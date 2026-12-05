@@ -20,6 +20,12 @@ export const ar: Record<TranslationKey, string> = {
   'nav.menu': 'القائمة',
   'nav.mainNavigation': 'التنقل الرئيسي',
   'nav.account': 'الحساب',
+  'profile.title': 'الملف الشخصي',
+  'profile.language': 'اللغة المفضلة',
+  'profile.saved': 'تم حفظ الملف الشخصي.',
+  'profile.missing': 'تعذّر العثور على ملفك الشخصي.',
+  'profile.arabic': 'العربية',
+  'profile.english': 'الإنجليزية',
 
   'toggle.language': 'English',
   'toggle.languageLabel': 'تغيير اللغة إلى الإنجليزية',

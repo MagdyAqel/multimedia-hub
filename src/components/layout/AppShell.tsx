@@ -78,14 +78,17 @@ export function AppShell() {
             <ThemeToggle />
             <div className="hidden items-center gap-2 lg:flex">
               {user ? (
-                <button
-                  type="button"
-                  onClick={() => void signOut()}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-                >
-                  <Icon name="logout" directional className="size-4" />
-                  {t('nav.signOut')}
-                </button>
+                <>
+                  <NavLink to="/profile" className={linkClass}>{t('nav.account')}</NavLink>
+                  <button
+                    type="button"
+                    onClick={() => void signOut()}
+                    className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                  >
+                    <Icon name="logout" directional className="size-4" />
+                    {t('nav.signOut')}
+                  </button>
+                </>
               ) : (
                 <>
                   <ButtonLink to="/login" variant="ghost" size="sm">
@@ -126,10 +129,13 @@ export function AppShell() {
               ))}
               <li className="mt-2 flex gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
                 {user ? (
-                  <button type="button" onClick={() => void signOut()} className={linkClass({ isActive: false })}>
-                    <Icon name="logout" directional className="size-4" />
-                    {t('nav.signOut')}
-                  </button>
+                  <>
+                    <NavLink to="/profile" className={linkClass}>{t('nav.account')}</NavLink>
+                    <button type="button" onClick={() => void signOut()} className={linkClass({ isActive: false })}>
+                      <Icon name="logout" directional className="size-4" />
+                      {t('nav.signOut')}
+                    </button>
+                  </>
                 ) : (
                   <>
                     <ButtonLink to="/login" variant="secondary" size="sm">

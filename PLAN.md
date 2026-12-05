@@ -95,7 +95,8 @@ src/
 8. ✅ Admin: courses, chapters, resources/uploads, quizzes, question editor, CSV/JSON import, publication, users.
 9. ✅ Unit/component tests (Vitest + Testing Library), production build, README, `.env.example`, `vercel.json`, CI workflow.
 10. Generate TypeScript database types from the migrated local Supabase stack (`npm run db:types`).
-11. ⏭ Later: Edge-Function-based analytics, PWA/offline cache, rich-text explanations, per-question images, e2e tests against a staging project.
+11. Account profile with full name and a language preference synced on sign-in.
+12. ⏭ Later: Edge-Function-based analytics, PWA/offline cache, rich-text explanations, per-question images, e2e tests against a staging project.
 
 ## 7. Testing strategy
 

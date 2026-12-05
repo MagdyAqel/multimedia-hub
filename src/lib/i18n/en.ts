@@ -18,6 +18,12 @@ export const en = {
   'nav.menu': 'Menu',
   'nav.mainNavigation': 'Main navigation',
   'nav.account': 'Account',
+  'profile.title': 'Profile',
+  'profile.language': 'Preferred language',
+  'profile.saved': 'Profile saved.',
+  'profile.missing': 'Your profile could not be found.',
+  'profile.arabic': 'Arabic',
+  'profile.english': 'English',
 
   'toggle.language': 'العربية',
   'toggle.languageLabel': 'Switch language to Arabic',
