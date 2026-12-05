@@ -1,4 +1,6 @@
-import { unwrapRpc } from '../lib/errors'
+import { useQuery } from '@tanstack/react-query'
+import { env } from '../lib/env'
+import { unwrap, unwrapRpc } from '../lib/errors'
 import { supabase } from '../lib/supabase'
 import type { AnswerResult, AttemptMode, AttemptPayload, AttemptReview, AttemptSummary } from '../lib/types'
 
@@ -28,4 +30,22 @@ export const quizApi = {
   async review(attemptId: string) {
     return unwrapRpc<AttemptReview>(await supabase.rpc('get_attempt_review', { p_attempt_id: attemptId }))
   },
+}
+
+export function useAttemptQuestionMedia(attemptId: string | undefined, questionId?: string) {
+  return useQuery({
+    queryKey: ['me', 'attempt-question-media', attemptId, questionId],
+    enabled: !!attemptId,
+    // The Storage signer grants access for ten minutes.
+    staleTime: 8 * 60_000,
+    retry: false,
+    queryFn: async () => {
+      const rows = unwrap(await supabase.rpc('get_attempt_question_media', {
+        p_attempt_id: attemptId!, p_question_id: questionId,
+      }))
+      return Object.fromEntries(rows.map(({ question_id, signed_url }) => [
+        question_id, new URL(signed_url, env?.supabaseUrl).href,
+      ]))
+    },
+  })
 }

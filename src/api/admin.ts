@@ -129,11 +129,36 @@ export interface QuestionDraft {
   options: { id?: string; label: string; is_correct: boolean }[]
 }
 
+const QUESTION_MEDIA_BUCKET = 'question-media'
+export const QUESTION_IMAGE_TYPES: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
+const QUESTION_IMAGE_MAX_BYTES = 5 * 1024 * 1024
+
 export function useSaveQuestion(quizId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (q: QuestionDraft) =>
-      unwrap(await supabase.rpc('admin_save_question', { p_quiz_id: quizId, p_question: { ...q } })),
+    mutationFn: async ({ draft, image }: { draft: QuestionDraft; image?: File | null }) => {
+      if (image === undefined) {
+        return unwrap(await supabase.rpc('admin_save_question', { p_quiz_id: quizId, p_question: { ...draft } }))
+      }
+
+      let path: string | null = null
+      const bucket = supabase.storage.from(QUESTION_MEDIA_BUCKET)
+      if (image) {
+        const extension = QUESTION_IMAGE_TYPES[image.type]
+        if (!extension || image.size > QUESTION_IMAGE_MAX_BYTES) throw new Error('INVALID_QUESTION_MEDIA')
+        path = `${crypto.randomUUID()}.${extension}`
+        const { error } = await bucket.upload(path, image, { contentType: image.type })
+        if (error) throw error
+      }
+      const result = await supabase.rpc('admin_save_question_media', {
+        p_quiz_id: quizId, p_question: { ...draft }, p_image_path: path ?? undefined,
+      })
+      // A rejected server transaction could not attach the new object.
+      if (result.error && path && result.status >= 400 && result.status < 500) {
+        await bucket.remove([path])
+      }
+      return unwrap(result)
+    },
     onSuccess: () => Promise.all([
       qc.invalidateQueries({ queryKey: ['admin', 'questions', quizId] }),
       qc.invalidateQueries({ queryKey: ['admin', 'quiz-question-stats', quizId] }),

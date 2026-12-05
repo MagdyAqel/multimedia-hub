@@ -159,14 +159,14 @@ isOneToOne: false
                   ]
                 },"questions": {
                   Row: {
-                    "created_at": string,"explanation": string,"id": string,"points": number,"prompt": string,"quiz_id": string,"sort_order": number,"type": Database["public"]['Enums']["question_type"],"updated_at": string
+                    "created_at": string,"explanation": string,"id": string,"image_path": string | null,"points": number,"prompt": string,"quiz_id": string,"sort_order": number,"type": Database["public"]['Enums']["question_type"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"explanation"?: string,"id"?: string,"points"?: number,"prompt": string,"quiz_id": string,"sort_order"?: number,"type": Database["public"]['Enums']["question_type"],"updated_at"?: string
+                    "created_at"?: string,"explanation"?: string,"id"?: string,"image_path"?: string | null,"points"?: number,"prompt": string,"quiz_id": string,"sort_order"?: number,"type": Database["public"]['Enums']["question_type"],"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"explanation"?: string,"id"?: string,"points"?: number,"prompt"?: string,"quiz_id"?: string,"sort_order"?: number,"type"?: Database["public"]['Enums']["question_type"],"updated_at"?: string
+                    "created_at"?: string,"explanation"?: string,"id"?: string,"image_path"?: string | null,"points"?: number,"prompt"?: string,"quiz_id"?: string,"sort_order"?: number,"type"?: Database["public"]['Enums']["question_type"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -370,11 +370,17 @@ isOneToOne: false
 "admin_save_question":
 { Args: { "p_question": Json,"p_quiz_id": string }; Returns: string
                            },
+"admin_save_question_media":
+{ Args: { "p_image_path"?: string,"p_question": Json,"p_quiz_id": string }; Returns: string
+                           },
 "answer_question":
 { Args: { "p_attempt_id": string,"p_option_id": string,"p_question_id": string }; Returns: Json
                            },
 "can_read_course_file":
 { Args: { "p_object_name": string }; Returns: boolean
+                           },
+"can_read_question_media":
+{ Args: { "p_path": string }; Returns: boolean
                            },
 "chapter_is_public":
 { Args: { "p_chapter_id": string }; Returns: boolean
@@ -387,6 +393,11 @@ isOneToOne: false
                            },
 "get_attempt":
 { Args: { "p_attempt_id": string }; Returns: Json
+                           },
+"get_attempt_question_media":
+{ Args: { "p_attempt_id": string,"p_question_id"?: string }; Returns: {
+              "question_id": string,"signed_url": string
+            }[]
                            },
 "get_attempt_review":
 { Args: { "p_attempt_id": string }; Returns: Json

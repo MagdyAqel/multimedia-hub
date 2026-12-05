@@ -76,6 +76,16 @@ insert into public.question_options (question_id, label, is_correct) values
   ('e1000000-0000-4000-8000-000000000001', 'True', true),
   ('e1000000-0000-4000-8000-000000000001', 'False', false);
 
+-- Unattached and draft media remain private even with a known object name.
+insert into storage.objects (bucket_id, name) values
+  ('question-media', 'ae000000-0000-4000-8000-000000000001.png'),
+  ('question-media', 'ae000000-0000-4000-8000-000000000002.png'),
+  ('question-media', 'ae000000-0000-4000-8000-000000000003.png');
+update public.questions set image_path = 'ae000000-0000-4000-8000-000000000001.png'
+where id = 'd4000000-0000-4000-8000-000000000001';
+update public.questions set image_path = 'ae000000-0000-4000-8000-000000000002.png'
+where id = 'e1000000-0000-4000-8000-000000000001';
+
 select tests.ok(
   (select count(*) from pg_indexes
    where schemaname = 'public' and tablename = 'resources'
@@ -92,6 +102,7 @@ set role anon;
 select tests.ok((select count(*) from public.courses) = 4, 'anon sees only the 4 published courses');
 select tests.ok((select count(*) from public.academic_years) = 4, 'anon can read academic years');
 select tests.ok(not exists (select 1 from public.resources where not is_published), 'anon never sees draft resources');
+select tests.ok(not exists (select 1 from storage.objects where bucket_id = 'question-media'), 'anonymous users cannot see question media');
 select tests.ok(
   (select count(*) from public.resources where title_en ilike '%sampling%' or title_ar ilike '%العينات%') > 0,
   'substring search works on the published catalogue'
@@ -156,9 +167,19 @@ select tests.ok((select question_count from public.quiz_question_counts(array['d
 select tests.ok(not exists (select 1 from public.quiz_question_counts(array['e0000000-0000-4000-8000-000000000001'::uuid])),
                 'question counts are hidden for draft quizzes');
 
+select tests.ok(
+  (select array_agg(name) from storage.objects where bucket_id = 'question-media')
+    = array['ae000000-0000-4000-8000-000000000001.png'],
+  'students see only question media attached to published quiz questions'
+);
+select tests.throws(
+  $$insert into storage.objects (bucket_id, name) values ('question-media', 'ae000000-0000-4000-8000-000000000004.png')$$,
+  'row-level security', 'students cannot write question media'
+);
+
 -- Storage
-select tests.ok((select count(*) from storage.objects) = 1, 'student can read only files of published resources');
-select tests.ok((select name from storage.objects) = 'courses/x/published.pdf', 'the readable file is the published one');
+select tests.ok((select count(*) from storage.objects where bucket_id = 'course-files') = 1, 'student can read only files of published resources');
+select tests.ok((select name from storage.objects where bucket_id = 'course-files') = 'courses/x/published.pdf', 'the readable file is the published one');
 select tests.throws($$insert into storage.objects (bucket_id, name) values ('course-files', 'courses/x/evil.pdf')$$,
                     'row-level security', 'student cannot upload files');
 
@@ -169,6 +190,10 @@ select public.start_quiz_attempt(:quiz1, 'exam') as payload \gset
 select (:'payload'::jsonb ->> 'attempt_id') as exam_attempt \gset
 
 select tests.ok(jsonb_array_length(:'payload'::jsonb -> 'questions') = 5, 'exam payload contains all 5 questions');
+select tests.ok(
+  not exists (select 1 from public.get_attempt_question_media(:'exam_attempt', 'e1000000-0000-4000-8000-000000000001')),
+  'the image RPC returns no rows for questions outside the attempt'
+);
 select tests.ok(position('is_correct' in :'payload') = 0, 'exam payload does not contain the answer key');
 select tests.ok(position('explanation' in :'payload') = 0, 'exam payload does not contain explanations');
 select tests.ok(position('Nyquist: fs' in :'payload') = 0, 'explanation text is not leaked');
@@ -360,7 +385,7 @@ delete from public.quizzes where id = :'duplicated_quiz';
 select tests.ok((select count(*) from public.courses) = 5, 'admin sees unpublished courses');
 select tests.ok((select count(*) from public.profiles) = 3, 'admin can list all users');
 select tests.ok((select count(*) from public.question_options) > 0, 'admin can read the answer key');
-select tests.ok((select count(*) from storage.objects) = 3, 'admin can read every stored file');
+select tests.ok((select count(*) from storage.objects where bucket_id = 'course-files') = 3, 'admin can read every stored file');
 insert into storage.objects (bucket_id, name) values ('course-files', 'courses/x/new.pdf');
 select tests.ok(true, 'admin can upload files');
 

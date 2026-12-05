@@ -6,6 +6,7 @@ import { Badge, Icon } from './ui'
 interface QuestionReviewProps {
   index?: number
   prompt: string
+  imageUrl?: string
   options: ReviewOption[]
   selectedOptionId?: string | null
   explanation?: string | null
@@ -19,6 +20,7 @@ interface QuestionReviewProps {
 export function QuestionReview({
   index,
   prompt,
+  imageUrl,
   options,
   selectedOptionId,
   explanation,
@@ -46,6 +48,7 @@ export function QuestionReview({
       <p className="mb-4 whitespace-pre-line font-medium text-slate-900 dark:text-white" dir="auto">
         {prompt}
       </p>
+      {imageUrl && <img src={imageUrl} alt={t('quiz.questionImage')} loading="lazy" className="mb-4 max-h-80 max-w-full rounded-xl object-contain" />}
       <ul className="space-y-2">
         {options.map((o) => {
           const chosen = o.id === selectedOptionId

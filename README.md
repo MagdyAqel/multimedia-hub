@@ -42,6 +42,7 @@ See **[PLAN.md](PLAN.md)** for the architecture and implementation plan, and
 - Upload files to Supabase Storage (PDF, PPT/PPTX, DOC/DOCX, images; 50 MB max).
 - Question bank editor (MCQ with 2–8 options, true/false, points, explanation).
 - Quiz analytics: count finalized attempts that presented each question and show the percentage correct, including unanswered questions in the denominator. The quiz editor also lists individual attempts.
+- Attach private PNG, JPEG, or WebP images up to 5 MB to quiz questions.
 - Reorder chapters, resources, and questions. Select courses or course items for bulk publication, filter the question bank, and duplicate quizzes as drafts.
 - Import questions from **CSV** or **JSON** (validated in the browser *and* again in the database; all-or-nothing).
 - Manage user roles (student ↔ admin).
@@ -185,6 +186,17 @@ These steps need your accounts and cannot be done from the repository.
 3. *(Optional)* load the demo data: run `supabase/seed.sql` in the SQL Editor (or `npx supabase db push --include-seed`).
 4. Check **Storage**: the bucket `course-files` is created by the migration (private, 50 MB limit). If your plan's
    global upload limit is lower than 50 MB, raise it under *Storage → Settings* or lower the bucket limit.
+
+### Optional question images
+
+The question image bucket is created by the migration. To enable signed image URLs, add
+a Supabase Vault entry named `question_media_storage_url` with the trusted Storage API
+base URL. Use `https://<project-ref>.supabase.co/storage/v1` in hosted Supabase and
+`http://supabase_storage_multimedia-hub:5000` in the local Docker stack. The database
+forwards the requesting user's authorization to this endpoint, so use only the Storage
+API for the same project. Keep `http` enabled in Supabase. The frontend needs no
+additional environment variables. If a quiz uses images without this configuration,
+questions still load and display an image-unavailable message.
 
 ### 2. Configure Authentication
 In *Authentication → URL Configuration*:

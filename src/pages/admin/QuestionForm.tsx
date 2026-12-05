@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useSaveQuestion, type QuestionDraft } from '../../api/admin'
+import { QUESTION_IMAGE_TYPES, useSaveQuestion, type QuestionDraft } from '../../api/admin'
 import { Button, Field, InlineAlert, Input, Select, Textarea } from '../../components/ui'
 import { describeError } from '../../lib/errors'
 import { useI18n } from '../../lib/i18n'
@@ -22,6 +22,7 @@ function blank(type: QuestionType): QuestionDraft['options'] {
 export function QuestionForm({ quizId, question, onDone }: { quizId: string; question?: QuestionWithKey; onDone: () => void }) {
   const { t } = useI18n()
   const save = useSaveQuestion(quizId)
+  const [image, setImage] = useState<File | null>()
   const [draft, setDraft] = useState<QuestionDraft>(() =>
     question
       ? {
@@ -43,11 +44,26 @@ export function QuestionForm({ quizId, question, onDone }: { quizId: string; que
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    save.mutate({ ...draft, options: draft.options.map((o) => ({ ...o, label: o.label.trim() })) }, { onSuccess: onDone })
+    save.mutate({
+      draft: { ...draft, options: draft.options.map((o) => ({ ...o, label: o.label.trim() })) }, image,
+    }, { onSuccess: onDone })
   }
 
   return (
     <form onSubmit={submit} className="space-y-4">
+      <Field label={t('admin.questionImage')} hint={t('admin.questionImageHint')}>
+        {(props) => <Input {...props} type="file" accept={Object.keys(QUESTION_IMAGE_TYPES).join(',')}
+          disabled={save.isPending}
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            if (file) setImage(file)
+          }} />}
+      </Field>
+      {question?.image_path && image === undefined && (
+        <Button variant="secondary" size="sm" disabled={save.isPending} onClick={() => setImage(null)}>
+          {t('admin.removeQuestionImage')}
+        </Button>
+      )}
       <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
         <Field label={t('admin.questionType')}>
           {(p) => (

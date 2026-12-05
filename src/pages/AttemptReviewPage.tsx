@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
-import { quizApi } from '../api/quiz'
+import { quizApi, useAttemptQuestionMedia } from '../api/quiz'
 import { BookmarkQuestionButton } from '../components/BookmarkQuestionButton'
 import { QuestionReview } from '../components/QuestionReview'
 import { Badge, Button, ButtonLink, Card, ErrorState, Icon, InlineAlert, LoadingState } from '../components/ui'
@@ -43,6 +43,7 @@ export default function AttemptReviewPage() {
     staleTime: Infinity,
     queryFn: () => quizApi.review(attemptId!),
   })
+  const media = useAttemptQuestionMedia(review.data?.attempt_id)
   const mistakes = useMutation({
     mutationFn: (quizId: string) => quizApi.startMistakes(quizId),
     onSuccess: (payload) => navigate(`/attempts/${payload.attempt_id}`, { state: { payload } }),
@@ -91,11 +92,13 @@ export default function AttemptReviewPage() {
         <h2 id="review-heading" className="text-xl font-bold">
           {t('quiz.review')}
         </h2>
+        {media.isError && <InlineAlert>{t('error.QUESTION_MEDIA_UNAVAILABLE')}</InlineAlert>}
         {r.questions.map((q, i) => (
           <QuestionReview
             key={q.id}
             index={i + 1}
             prompt={q.prompt}
+            imageUrl={media.data?.[q.id]}
             options={q.options.map((o) => ({ ...o, label: o.label === 'True' ? t('quiz.true') : o.label === 'False' ? t('quiz.false') : o.label }))}
             selectedOptionId={q.selected_option_id}
             explanation={q.explanation}

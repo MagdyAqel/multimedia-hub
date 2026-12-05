@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
-import { quizApi } from '../api/quiz'
+import { quizApi, useAttemptQuestionMedia } from '../api/quiz'
 import { BookmarkQuestionButton } from '../components/BookmarkQuestionButton'
 import { Badge, Button, Dialog, ErrorState, Icon, InlineAlert, LoadingState } from '../components/ui'
 import { describeError, errorCode } from '../lib/errors'
@@ -48,6 +48,7 @@ function Player({ payload, fetchedAt }: { payload: AttemptPayload; fetchedAt: nu
     const firstOpen = questions.findIndex((q) => !q.selected_option_id)
     return firstOpen >= 0 ? firstOpen : 0
   })
+  const media = useAttemptQuestionMedia(payload.attempt_id, questions[index]?.id)
   const [answers, setAnswers] = useState<Record<string, string>>(() =>
     Object.fromEntries(questions.filter((q) => q.selected_option_id).map((q) => [q.id, q.selected_option_id!])),
   )
@@ -204,6 +205,11 @@ function Player({ payload, fetchedAt }: { payload: AttemptPayload; fetchedAt: nu
           <legend id="q-legend" className="mb-4 whitespace-pre-line text-lg font-medium" dir="auto">
             {q.prompt}
           </legend>
+          {media.data?.[questions[index]?.id] && (
+            <img src={media.data[questions[index].id]} alt={t('quiz.questionImage')} className="mb-4 max-h-80 max-w-full rounded-xl object-contain" />
+          )}
+          {media.isError && <InlineAlert>{t('error.QUESTION_MEDIA_UNAVAILABLE')}</InlineAlert>}
+
           <div className="space-y-2.5">
             {q.options.map((o) => {
               const selected = answers[q.id] === o.id
