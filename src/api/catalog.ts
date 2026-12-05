@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { unwrap } from '../lib/errors'
 import { buildIlikeOr } from '../lib/search'
 import { STORAGE_BUCKET, supabase } from '../lib/supabase'
-import type { AcademicYear, Chapter, Course, Quiz, Resource, ResourceKind } from '../lib/types'
+import type { Course, Resource, ResourceKind } from '../lib/types'
 
 const LONG = 5 * 60_000
 
@@ -16,7 +16,7 @@ export function useYears() {
     queryKey: ['years'],
     staleTime: 60 * 60_000,
     queryFn: async () =>
-      unwrap<AcademicYear[]>(await supabase.from('academic_years').select('*').order('id')),
+      unwrap(await supabase.from('academic_years').select('*').order('id')),
   })
 }
 
@@ -34,7 +34,7 @@ export function useCourses(filters: CourseFilters = {}) {
       let q = supabase.from('courses').select(COURSE_COLUMNS).order('year_id').order('semester').order('code')
       if (filters.year) q = q.eq('year_id', filters.year)
       if (filters.semester) q = q.eq('semester', filters.semester)
-      return unwrap<Course[]>(await q)
+      return unwrap(await q)
     },
   })
 }
@@ -45,7 +45,7 @@ export function useCourse(id: string | undefined) {
     enabled: !!id,
     staleTime: LONG,
     queryFn: async () =>
-      unwrap<Course | null>(await supabase.from('courses').select(COURSE_COLUMNS).eq('id', id!).maybeSingle()),
+      unwrap(await supabase.from('courses').select(COURSE_COLUMNS).eq('id', id!).maybeSingle()),
   })
 }
 
@@ -55,7 +55,7 @@ export function useChapters(courseId: string | undefined) {
     enabled: !!courseId,
     staleTime: LONG,
     queryFn: async () =>
-      unwrap<Chapter[]>(
+      unwrap(
         await supabase.from('chapters').select('*').eq('course_id', courseId!).order('sort_order').order('created_at'),
       ),
   })
@@ -89,7 +89,7 @@ export function useResources(filters: ResourceFilters, enabled = true) {
       if (filters.kind) q = q.eq('kind', filters.kind)
       const or = filters.search ? buildIlikeOr(filters.search, ['title_en', 'title_ar', 'description']) : null
       if (or) q = q.or(or)
-      return unwrap<ResourceWithCourse[]>(await q)
+      return unwrap(await q)
     },
   })
 }
@@ -100,7 +100,7 @@ export function useQuizzes(courseId: string | undefined) {
     enabled: !!courseId,
     staleTime: LONG,
     queryFn: async () =>
-      unwrap<Quiz[]>(await supabase.from('quizzes').select('*').eq('course_id', courseId!).order('created_at')),
+      unwrap(await supabase.from('quizzes').select('*').eq('course_id', courseId!).order('created_at')),
   })
 }
 
@@ -109,7 +109,7 @@ export function useQuiz(id: string | undefined) {
     queryKey: ['quiz', id],
     enabled: !!id,
     staleTime: LONG,
-    queryFn: async () => unwrap<Quiz | null>(await supabase.from('quizzes').select('*').eq('id', id!).maybeSingle()),
+    queryFn: async () => unwrap(await supabase.from('quizzes').select('*').eq('id', id!).maybeSingle()),
   })
 }
 
@@ -119,10 +119,10 @@ export function useQuizQuestionCounts(quizIds: string[]) {
     enabled: quizIds.length > 0,
     staleTime: LONG,
     queryFn: async () => {
-      const rows = unwrap<{ quiz_id: string; question_count: number }[]>(
+      const rows = unwrap(
         await supabase.rpc('quiz_question_counts', { p_quiz_ids: quizIds }),
       )
-      return Object.fromEntries(rows.map((r) => [r.quiz_id, r.question_count])) as Record<string, number>
+      return Object.fromEntries(rows.map((r) => [r.quiz_id, r.question_count]))
     },
   })
 }

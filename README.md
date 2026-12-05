@@ -149,6 +149,7 @@ Put your project's URL and anon key in `.env.local` and run `npm run dev`.
 | `npm test` | Unit + component tests (Vitest, jsdom) |
 | `npm run test:db` | Applies all migrations + seed to a throw-away PostgreSQL cluster and runs the SQL security/grading tests |
 | `npm run test:e2e` | Playwright smoke test against `npm run preview` + local Supabase (see header of `e2e/smoke.mjs`) |
+| `npm run db:types` | Regenerate the checked-in TypeScript database types from the running local Supabase stack after applying migrations |
 | `npm run db:start` / `npm run db:reset` | Start the local Supabase stack / re-apply migrations + seed |
 | `npm run demo:files` | Regenerate the demo PDF/PPTX files in `public/demo` (needs `reportlab`, `python-pptx`) |
 

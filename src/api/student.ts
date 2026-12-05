@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../lib/auth'
-import { unwrap } from '../lib/errors'
+import { unwrap, unwrapRpc } from '../lib/errors'
 import { supabase } from '../lib/supabase'
 import type { BookmarkedQuestion, IncorrectAnswer, Quiz, QuizAttemptRow } from '../lib/types'
 
@@ -14,7 +14,7 @@ export function useMyAttempts(limit = 200) {
     queryKey: ['me', 'attempts', user?.id, limit],
     enabled: !!user,
     queryFn: async () =>
-      unwrap<AttemptWithQuiz[]>(
+      unwrap(
         await supabase
           .from('quiz_attempts')
           .select(
@@ -33,7 +33,7 @@ export function useMyCompletedResources() {
     queryKey: ['me', 'progress', user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const rows = unwrap<{ resource_id: string }[]>(
+      const rows = unwrap(
         await supabase.from('resource_progress').select('resource_id').eq('user_id', user!.id),
       )
       return new Set(rows.map((r) => r.resource_id))
@@ -47,7 +47,7 @@ export function useMyResourceBookmarks() {
     queryKey: ['me', 'resource-bookmarks', user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const rows = unwrap<{ resource_id: string }[]>(
+      const rows = unwrap(
         await supabase.from('resource_bookmarks').select('resource_id').eq('user_id', user!.id),
       )
       return new Set(rows.map((r) => r.resource_id))
@@ -56,17 +56,22 @@ export function useMyResourceBookmarks() {
 }
 
 /** Generic toggle for (user_id, <fk>) membership tables. */
-function useToggle(table: 'resource_progress' | 'resource_bookmarks' | 'question_bookmarks', fk: string, keys: string[][]) {
+function useToggle(table: 'resource_progress' | 'resource_bookmarks' | 'question_bookmarks', keys: string[][]) {
   const { user } = useAuth()
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ id, on }: { id: string; on: boolean }) => {
       if (!user) throw new Error('NOT_AUTHENTICATED')
       if (on) {
-        const { error } = await supabase.from(table).upsert({ user_id: user.id, [fk]: id }, { ignoreDuplicates: true })
+        const options = { ignoreDuplicates: true }
+        const { error } = table === 'question_bookmarks'
+          ? await supabase.from(table).upsert({ user_id: user.id, question_id: id }, options)
+          : await supabase.from(table).upsert({ user_id: user.id, resource_id: id }, options)
         if (error) throw error
       } else {
-        const { error } = await supabase.from(table).delete().eq('user_id', user.id).eq(fk, id)
+        const { error } = table === 'question_bookmarks'
+          ? await supabase.from(table).delete().eq('user_id', user.id).eq('question_id', id)
+          : await supabase.from(table).delete().eq('user_id', user.id).eq('resource_id', id)
         if (error) throw error
       }
     },
@@ -74,18 +79,18 @@ function useToggle(table: 'resource_progress' | 'resource_bookmarks' | 'question
   })
 }
 
-export const useToggleResourceDone = () => useToggle('resource_progress', 'resource_id', [['me', 'progress']])
+export const useToggleResourceDone = () => useToggle('resource_progress', [['me', 'progress']])
 export const useToggleResourceBookmark = () =>
-  useToggle('resource_bookmarks', 'resource_id', [['me', 'resource-bookmarks']])
+  useToggle('resource_bookmarks', [['me', 'resource-bookmarks']])
 export const useToggleQuestionBookmark = () =>
-  useToggle('question_bookmarks', 'question_id', [['me', 'question-bookmarks']])
+  useToggle('question_bookmarks', [['me', 'question-bookmarks']])
 
 export function useIncorrectAnswers() {
   const { user } = useAuth()
   return useQuery({
     queryKey: ['me', 'incorrect', user?.id],
     enabled: !!user,
-    queryFn: async () => unwrap<IncorrectAnswer[]>(await supabase.rpc('get_incorrect_answers', { p_limit: 100 })),
+    queryFn: async () => unwrapRpc<IncorrectAnswer[]>(await supabase.rpc('get_incorrect_answers', { p_limit: 100 })),
   })
 }
 
@@ -94,6 +99,6 @@ export function useBookmarkedQuestions() {
   return useQuery({
     queryKey: ['me', 'question-bookmarks', user?.id],
     enabled: !!user,
-    queryFn: async () => unwrap<BookmarkedQuestion[]>(await supabase.rpc('get_bookmarked_questions')),
+    queryFn: async () => unwrapRpc<BookmarkedQuestion[]>(await supabase.rpc('get_bookmarked_questions')),
   })
 }

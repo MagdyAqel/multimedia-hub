@@ -87,7 +87,7 @@ describe('errors', () => {
     expect(describeError({ message: 'INVALID_QUESTION: row 2: bad' }, t)).toBe('row 2: bad')
   })
   it('unwraps Supabase results', () => {
-    expect(unwrap<number>({ data: 1, error: null })).toBe(1)
+    expect(unwrap({ data: 1, error: null })).toBe(1)
     expect(() => unwrap({ data: null, error: { message: 'FORBIDDEN' } })).toThrow('FORBIDDEN')
   })
 })

@@ -13,7 +13,7 @@ export default function AdminCoursesPage() {
   const years = useYears()
   const [editing, setEditing] = useState<Course | 'new' | null>(null)
   const del = useDelete('courses')
-  const publish = useUpsert<Partial<Course>>('courses')
+  const publish = useUpsert('courses')
 
   return (
     <div>

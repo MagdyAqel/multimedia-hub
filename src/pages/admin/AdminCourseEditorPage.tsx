@@ -18,7 +18,7 @@ type Editing =
 
 function PublishBadge({ table, row, label }: { table: 'chapters' | 'resources' | 'quizzes'; row: { id: string; is_published: boolean }; label: string }) {
   const { t } = useI18n()
-  const upsert = useUpsert<{ id: string; is_published: boolean }>(table)
+  const upsert = useUpsert(table)
   return (
     <button
       type="button"

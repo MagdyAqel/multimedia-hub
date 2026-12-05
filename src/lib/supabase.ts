@@ -1,11 +1,12 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { createClient } from '@supabase/supabase-js'
+import type { Database } from './database.types'
 import { env } from './env'
 
 /**
  * Single Supabase client for the whole app. Uses the public anon/publishable key;
  * all authorization is enforced by Row Level Security and RPC checks in Postgres.
  */
-export const supabase: SupabaseClient = createClient(
+export const supabase = createClient<Database>(
   env?.supabaseUrl ?? 'http://localhost:54321',
   env?.supabaseAnonKey ?? 'not-configured',
   {

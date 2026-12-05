@@ -34,7 +34,7 @@ export default function QuizIntroPage() {
   const q = quiz.data
   const total = counts.data?.[q.id]
   const perAttempt = q.questions_per_attempt && total ? Math.min(q.questions_per_attempt, total) : total
-  const hasMistakes = myAttempts.some((a) => a.status !== 'in_progress' && (a.correct_count ?? 0) < a.question_count)
+  const hasMistakes = myAttempts.some((a) => a.status !== 'in_progress' && (a.correct_count ?? 0) < (a.question_count ?? 0))
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">

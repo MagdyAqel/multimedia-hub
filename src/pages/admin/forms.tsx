@@ -28,7 +28,7 @@ function FormActions({ busy, onCancel }: { busy: boolean; onCancel: () => void }
 export function CourseForm({ course, onDone }: { course?: Course; onDone: () => void }) {
   const { t, pick } = useI18n()
   const years = useYears()
-  const upsert = useUpsert<Partial<Course>>('courses')
+  const upsert = useUpsert('courses')
   const [form, setForm] = useState({
     code: course?.code ?? '',
     title_en: course?.title_en ?? '',
@@ -111,7 +111,7 @@ export function CourseForm({ course, onDone }: { course?: Course; onDone: () => 
 // ---------------------------------------------------------------------------
 export function ChapterForm({ courseId, chapter, nextOrder, onDone }: { courseId: string; chapter?: Chapter; nextOrder: number; onDone: () => void }) {
   const { t } = useI18n()
-  const upsert = useUpsert<Partial<Chapter>>('chapters')
+  const upsert = useUpsert('chapters')
   const [form, setForm] = useState({
     title_ar: chapter?.title_ar ?? '',
     title_en: chapter?.title_en ?? '',
@@ -157,7 +157,7 @@ export function ResourceForm({
   onDone: () => void
 }) {
   const { t, pick } = useI18n()
-  const upsert = useUpsert<Partial<Resource>>('resources')
+  const upsert = useUpsert('resources')
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -294,7 +294,7 @@ export function QuizForm({
   onDone: (saved?: Quiz) => void
 }) {
   const { t, pick } = useI18n()
-  const upsert = useUpsert<Partial<Quiz>>('quizzes')
+  const upsert = useUpsert('quizzes')
   const [form, setForm] = useState({
     course_id: quiz?.course_id ?? defaultCourseId ?? courses[0]?.id ?? '',
     chapter_id: quiz?.chapter_id ?? '',
@@ -327,7 +327,7 @@ export function QuizForm({
         allow_practice: form.allow_practice,
         is_published: form.is_published,
       },
-      { onSuccess: (saved) => onDone(saved as Quiz) },
+      { onSuccess: (saved) => onDone(saved) },
     )
   }
 

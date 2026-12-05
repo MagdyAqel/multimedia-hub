@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../lib/auth'
+import type { Tables, TablesInsert, TablesUpdate } from '../lib/database.types'
 import { unwrap } from '../lib/errors'
 import { sanitizeFileName } from '../lib/format'
 import type { ImportQuestion } from '../lib/questionImport'
 import { STORAGE_BUCKET, supabase } from '../lib/supabase'
-import type { Chapter, Course, Profile, QuestionType, QuestionWithKey, Quiz, Resource, UserRole } from '../lib/types'
+import type { Chapter, QuestionType, UserRole } from '../lib/types'
 import { RESOURCE_COLUMNS } from './catalog'
 
 type Table = 'courses' | 'chapters' | 'resources' | 'quizzes'
@@ -20,17 +21,28 @@ function useInvalidateCatalog() {
     )
 }
 
-export function useUpsert<T extends { id?: string }>(table: Table) {
+type AdminUpdate<T extends Table> = TablesUpdate<T> & { id: string }
+type AdminWrite<T extends Table> = TablesInsert<T> | AdminUpdate<T>
+
+function isAdminUpdate<T extends Table>(row: AdminWrite<T>): row is AdminUpdate<T> {
+  return Boolean(row.id)
+}
+
+export function useUpsert<T extends Table>(table: T) {
   const invalidate = useInvalidateCatalog()
   const { user } = useAuth()
   return useMutation({
-    mutationFn: async (row: T) => {
-      if (row.id) {
-        const { id, ...changes } = row
-        return unwrap<unknown>(await supabase.from(table).update(changes as Record<string, unknown>).eq('id', id).select().single())
+    mutationFn: async (row: AdminWrite<T>): Promise<Tables<T>> => {
+      const target: Table = table
+      const records = supabase.from(target)
+      if (isAdminUpdate<T>(row)) {
+        const changes: TablesUpdate<Table> = { ...row }
+        delete changes.id
+        return unwrap(await records.update<TablesUpdate<Table>>(changes).eq('id', row.id).select().single()) as Tables<T>
       }
-      const withOwner = table === 'chapters' ? row : { ...row, created_by: user?.id }
-      return unwrap<unknown>(await supabase.from(table).insert(withOwner).select().single())
+      const insert = row as TablesInsert<T>
+      const withOwner: TablesInsert<Table> = table === 'chapters' ? insert : { ...insert, created_by: user?.id }
+      return unwrap(await records.insert<TablesInsert<Table>>(withOwner).select().single()) as Tables<T>
     },
     onSuccess: invalidate,
   })
@@ -57,7 +69,7 @@ export function useAdminResources(courseId: string | undefined) {
     queryKey: ['admin', 'resources', courseId],
     enabled: !!courseId,
     queryFn: async () =>
-      unwrap<Resource[]>(
+      unwrap(
         await supabase.from('resources').select(RESOURCE_COLUMNS).eq('course_id', courseId!).order('kind').order('sort_order'),
       ),
   })
@@ -67,7 +79,7 @@ export function useAdminQuizzes() {
   return useQuery({
     queryKey: ['admin', 'quizzes'],
     queryFn: async () =>
-      unwrap<(Quiz & { courses: Pick<Course, 'code' | 'title_en' | 'title_ar'> | null })[]>(
+      unwrap(
         await supabase.from('quizzes').select('*,courses(code,title_en,title_ar)').order('created_at', { ascending: false }),
       ),
   })
@@ -90,7 +102,7 @@ export function useQuestionsWithKey(quizId: string | undefined) {
     queryKey: ['admin', 'questions', quizId],
     enabled: !!quizId,
     queryFn: async () =>
-      unwrap<QuestionWithKey[]>(
+      unwrap(
         await supabase
           .from('questions')
           .select('*,question_options(id,label,is_correct,sort_order)')
@@ -114,7 +126,7 @@ export function useSaveQuestion(quizId: string) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (q: QuestionDraft) =>
-      unwrap<string>(await supabase.rpc('admin_save_question', { p_quiz_id: quizId, p_question: q })),
+      unwrap(await supabase.rpc('admin_save_question', { p_quiz_id: quizId, p_question: { ...q } })),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'questions', quizId] }),
   })
 }
@@ -134,7 +146,7 @@ export function useImportQuestions(quizId: string) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (questions: ImportQuestion[]) =>
-      unwrap<number>(await supabase.rpc('import_questions', { p_quiz_id: quizId, p_questions: questions })),
+      unwrap(await supabase.rpc('import_questions', { p_quiz_id: quizId, p_questions: questions.map((question) => ({ ...question, options: question.options.map((option) => ({ ...option })) })) })),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'questions', quizId] }),
   })
 }
@@ -145,7 +157,7 @@ export function useProfiles() {
   return useQuery({
     queryKey: ['admin', 'profiles'],
     queryFn: async () =>
-      unwrap<Profile[]>(
+      unwrap(
         await supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(1000),
       ),
   })

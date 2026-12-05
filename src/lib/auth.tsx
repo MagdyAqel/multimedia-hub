@@ -55,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     enabled: !!userId,
     staleTime: 5 * 60_000,
     queryFn: async () =>
-      unwrap<Profile>(await supabase.from('profiles').select('*').eq('id', userId!).single()),
+      unwrap(await supabase.from('profiles').select('*').eq('id', userId!).single()),
   })
 
   const value = useMemo<AuthValue>(() => {

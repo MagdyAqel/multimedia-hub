@@ -46,8 +46,15 @@ export function describeError(
   return message || t('common.error')
 }
 
+type QueryResult = { data: unknown; error: null } | { data: null; error: { message: string } }
+
 /** Throw Supabase errors so TanStack Query can surface them. */
-export function unwrap<T>(result: { data: unknown; error: unknown }): T {
+export function unwrap<Result extends QueryResult>(result: Result): Extract<Result, { error: null }>['data'] {
   if (result.error) throw result.error instanceof Error ? result.error : new Error(errorMessage(result.error))
-  return result.data as T
+  return result.data as Extract<Result, { error: null }>['data']
+}
+
+/** JSON RPC return values have application-specific payload types. */
+export function unwrapRpc<T>(result: QueryResult): T {
+  return unwrap(result) as T
 }

@@ -1,113 +1,22 @@
-// Row types mirroring supabase/migrations. Regenerate a full Database type with
-// `supabase gen types typescript` once the project is linked, if desired.
+import type { Enums, Tables } from './database.types'
 
-export type UserRole = 'student' | 'admin'
-export type ResourceKind = 'lecture' | 'summary' | 'previous_exam' | 'other'
-export type QuestionType = 'mcq' | 'true_false'
-export type AttemptMode = 'practice' | 'exam'
-export type AttemptStatus = 'in_progress' | 'submitted' | 'expired'
+export type UserRole = Enums<'user_role'>
+export type ResourceKind = Enums<'resource_kind'>
+export type QuestionType = Enums<'question_type'>
+export type AttemptMode = Enums<'attempt_mode'>
+export type AttemptStatus = Enums<'attempt_status'>
 export type Locale = 'ar' | 'en'
 
-export interface Profile {
-  id: string
-  email: string | null
-  full_name: string | null
-  role: UserRole
-  preferred_locale: Locale
-  created_at: string
-}
+export type Profile = Tables<'profiles'>
+export type AcademicYear = Tables<'academic_years'>
+export type Course = Omit<Tables<'courses'>, 'created_by'>
+export type Chapter = Tables<'chapters'>
+export type Resource = Omit<Tables<'resources'>, 'created_by' | 'updated_at'>
+export type Quiz = Tables<'quizzes'>
+export type QuizAttemptRow = Omit<Tables<'quiz_attempts'>, 'question_ids'>
 
-export interface AcademicYear {
-  id: number
-  name_en: string
-  name_ar: string
-}
-
-export interface Course {
-  id: string
-  code: string
-  title_en: string
-  title_ar: string
-  description_en: string
-  description_ar: string
-  year_id: number
-  semester: number
-  color: string
-  is_published: boolean
-  is_demo: boolean
-  created_at: string
-  updated_at: string
-}
-
-export interface Chapter {
-  id: string
-  course_id: string
-  title_en: string
-  title_ar: string
-  sort_order: number
-  is_published: boolean
-}
-
-export interface Resource {
-  id: string
-  course_id: string
-  chapter_id: string | null
-  kind: ResourceKind
-  title_en: string
-  title_ar: string
-  description: string
-  file_path: string | null
-  external_url: string | null
-  file_name: string | null
-  mime_type: string | null
-  file_size: number | null
-  exam_year: number | null
-  sort_order: number
-  is_published: boolean
-  created_at: string
-}
-
-export interface Quiz {
-  id: string
-  course_id: string
-  chapter_id: string | null
-  title_en: string
-  title_ar: string
-  description: string
-  time_limit_seconds: number | null
-  questions_per_attempt: number | null
-  shuffle_questions: boolean
-  shuffle_options: boolean
-  allow_practice: boolean
-  is_published: boolean
-  created_at: string
-}
-
-/** Admin-only: full question with answer key. */
-export interface QuestionWithKey {
-  id: string
-  quiz_id: string
-  type: QuestionType
-  prompt: string
-  explanation: string
-  points: number
-  sort_order: number
-  question_options: { id: string; label: string; is_correct: boolean; sort_order: number }[]
-}
-
-export interface QuizAttemptRow {
-  id: string
-  user_id: string
-  quiz_id: string
-  mode: AttemptMode
-  status: AttemptStatus
-  started_at: string
-  deadline_at: string | null
-  submitted_at: string | null
-  score: number | null
-  max_score: number | null
-  correct_count: number | null
-  question_count: number
+export type QuestionWithKey = Tables<'questions'> & {
+  question_options: Pick<Tables<'question_options'>, 'id' | 'label' | 'is_correct' | 'sort_order'>[]
 }
 
 // ---- RPC payloads -----------------------------------------------------------
