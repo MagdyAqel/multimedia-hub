@@ -50,7 +50,7 @@ export const ar: Record<TranslationKey, string> = {
   'agenda.next': 'الفترة التالية',
   'agenda.empty': 'لا توجد بنود في هذه الفترة.',
   'agenda.edit': 'تعديل الموعد',
-  'agenda.editNamed': 'تعديل {name}',
+  'agenda.editNamed': 'تعديل الموعد · {name}',
   'agenda.name': 'العنوان',
   'agenda.kind': 'نوع الموعد',
   'agenda.task': 'مهمة',

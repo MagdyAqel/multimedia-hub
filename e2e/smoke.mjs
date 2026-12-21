@@ -190,7 +190,7 @@ try {
   await page.getByText('Read the first chapter', { exact: true }).waitFor()
   await page.getByLabel('Calendar view').selectOption('day')
   await page.getByText('Read the first chapter', { exact: true }).waitFor()
-  await page.getByRole('button', { name: 'Edit Read the first chapter' }).click()
+  await page.getByRole('button', { name: 'Edit appointment · Read the first chapter' }).click()
   await page.getByRole('dialog').getByLabel('Priority', { exact: true }).selectOption('3')
   await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
   await page.getByRole('dialog').waitFor({ state: 'hidden' })

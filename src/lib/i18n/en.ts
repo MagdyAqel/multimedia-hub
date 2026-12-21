@@ -48,7 +48,7 @@ export const en = {
   'agenda.next': 'Next period',
   'agenda.empty': 'No items in this period.',
   'agenda.edit': 'Edit appointment',
-  'agenda.editNamed': 'Edit {name}',
+  'agenda.editNamed': 'Edit appointment · {name}',
   'agenda.name': 'Title',
   'agenda.kind': 'Appointment type',
   'agenda.task': 'Task',
