@@ -7,8 +7,9 @@ import { useI18n } from '../lib/i18n'
 
 function AuthCard({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="mx-auto max-w-md py-6">
-      <Card className="p-6 sm:p-8">
+    <div className="mx-auto max-w-md py-4 sm:py-8">
+      <Card className="border-t-4 border-t-indigo-500 p-5 sm:p-8 dark:border-t-indigo-400">
+        <img src="/favicon.svg" alt="" width={44} height={44} className="mb-4 size-11" />
         <h1 className="mb-6 text-2xl font-bold">{title}</h1>
         {children}
       </Card>
@@ -21,16 +22,18 @@ const linkCls = 'font-medium text-indigo-700 underline-offset-2 hover:underline 
 
 export function LoginPage() {
   const { t } = useI18n()
-  const { signIn, user } = useAuth()
-  const navigate = useNavigate()
+  const { signIn, user, isAdmin, loading } = useAuth()
   const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
+  const requestedPath = (location.state as { from?: string } | null)?.from
+  const from = typeof requestedPath === 'string' && requestedPath.startsWith('/') && !/^\/[/\\]/.test(requestedPath) ? requestedPath : undefined
+  const adminDestination = from && /^\/admin(?:[/?#]|$)/.test(from) ? from : undefined
+  const destination = isAdmin ? adminDestination ?? '/admin' : adminDestination ? '/dashboard' : from ?? '/dashboard'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  if (user) return <Navigate to={from} replace />
+  if (user && !loading) return <Navigate to={destination} replace />
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -38,7 +41,6 @@ export function LoginPage() {
     setError(null)
     try {
       await signIn(email.trim(), password)
-      navigate(from, { replace: true })
     } catch (err) {
       setError(describeError(err, t))
     } finally {

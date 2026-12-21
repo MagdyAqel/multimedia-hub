@@ -33,7 +33,7 @@ export default function AdminCoursesPage() {
       ) : courses.data.length === 0 ? (
         <EmptyState title={t('admin.noCourses')} />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="relative overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-600 dark:bg-slate-800/50 dark:text-slate-300">
               <tr>

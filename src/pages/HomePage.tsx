@@ -21,26 +21,24 @@ export default function HomePage() {
   }
 
   return (
-    <div className="space-y-14">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-700 px-6 py-14 text-white shadow-lg sm:px-12">
+    <div className="space-y-10 sm:space-y-14">
+      <section className="rounded-3xl border border-indigo-200 bg-indigo-50 px-5 py-10 sm:px-12 sm:py-14 dark:border-indigo-900 dark:bg-indigo-950/60">
         <div className="max-w-2xl space-y-5">
-          <p className="text-sm font-medium text-indigo-100">{t('app.nameAlt')}</p>
+          <p className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">{t('app.name')}</p>
           <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{t('home.heroTitle')}</h1>
-          <p className="text-lg text-indigo-100">{t('home.heroBody')}</p>
+          <p className="max-w-xl text-base text-slate-700 sm:text-lg dark:text-slate-300">{t('home.heroBody')}</p>
           <div className="flex flex-wrap gap-3 pt-2">
-            <ButtonLink to="/courses" size="lg" variant="secondary" className="!border-white !bg-white !text-indigo-700 hover:!bg-indigo-50">
+            <ButtonLink to="/courses" size="lg" variant="primary">
               {t('home.browse')}
               <Icon name="chevron" directional className="size-4" />
             </ButtonLink>
             {!user && (
-              <ButtonLink to="/signup" size="lg" variant="ghost" className="!text-white ring-1 ring-white/60 hover:!bg-white/10">
+              <ButtonLink to="/signup" size="lg" variant="secondary">
                 {t('home.getStarted')}
               </ButtonLink>
             )}
           </div>
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute -end-16 -top-16 size-72 rounded-full bg-white/10" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 end-24 size-56 rounded-full bg-purple-400/20" />
       </section>
 
       <section aria-labelledby="features" className="grid gap-4 sm:grid-cols-3">

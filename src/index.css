@@ -6,7 +6,7 @@
 @theme {
   /* System fonts only: zero font downloads for low-bandwidth users. */
   --font-sans:
-    system-ui, -apple-system, 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Geeza Pro', 'Noto Sans', Roboto,
+    Inter, system-ui, -apple-system, 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Geeza Pro', 'Noto Sans', Roboto,
     'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -21,6 +21,7 @@
     @apply outline-2 outline-offset-2 outline-indigo-500 dark:outline-indigo-400;
   }
   [dir='rtl'] body {
+    font-family: Cairo, 'Noto Sans Arabic', Tahoma, system-ui, sans-serif;
     line-height: 1.7;
   }
 }

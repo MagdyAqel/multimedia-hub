@@ -138,6 +138,12 @@ npm run dev                  # http://localhost:5173
 Email confirmation is disabled for the local stack, so sign-ups log in immediately. Make yourself an
 administrator (see “Promote the first administrator” below, using `npx supabase db` or `psql` on port 54322).
 
+Within Codex Cloud, open **Desktop** in the side panel and use Chromium at `http://localhost:5173/`.
+For Codex Local, run the same commands from the project folder on your machine. Use the API URL
+and public anon/publishable key printed by your own local Supabase instance in `.env.local`.
+See [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md) for the current access model and
+privacy work required before publication.
+
 ### Option B — use your hosted Supabase project
 
 Put your project's URL and anon key in `.env.local` and run `npm run dev`.

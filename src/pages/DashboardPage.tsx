@@ -72,15 +72,15 @@ export default function DashboardPage() {
         </section>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="p-5">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card className="min-w-0 p-5">
           {stats.trend.length ? (
             <ScoreTrend points={stats.trend} title={t('dashboard.trend')} />
           ) : (
             <EmptyState icon="chart" title={t('dashboard.noAttempts')} />
           )}
         </Card>
-        <Card className="p-5">
+        <Card className="min-w-0 p-5">
           <h2 className="mb-4 font-semibold">{t('dashboard.byCourse')}</h2>
           {progressQuery.isPending ? (
             <LoadingState rows={2} />
@@ -119,7 +119,7 @@ export default function DashboardPage() {
             </Link>
           </EmptyState>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="relative overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-slate-600 dark:bg-slate-800/50 dark:text-slate-300">
                 <tr>

@@ -34,6 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true
+    let previousUserId: string | undefined
     supabase.auth
       .getSession()
       .then(({ data }) => {
@@ -42,12 +43,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => {
         if (active) setSessionLoading(false)
       })
-    const { data } = supabase.auth.onAuthStateChange((event, next) => {
-      setSession(next)
-      if (event === 'SIGNED_OUT' || event === 'SIGNED_IN') {
-        // Private data belongs to a specific user: drop cached queries on account change.
-        queryClient.removeQueries({ predicate: (q) => q.queryKey[0] === 'me' })
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+      const nextUserId = next?.user.id
+      if (previousUserId !== nextUserId) {
+        // Catalogue and admin queries can also have role-dependent results.
+        queryClient.clear()
+        previousUserId = nextUserId
       }
+      setSession(next)
     })
     return () => {
       active = false
@@ -98,7 +101,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async signOut() {
         await supabase.auth.signOut()
-        queryClient.removeQueries({ predicate: (q) => q.queryKey[0] === 'me' })
       },
       async sendPasswordReset(email) {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -111,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) throw error
       },
     }
-  }, [session, sessionLoading, userId, profile, profileError, profilePending, refetch, queryClient])
+  }, [session, sessionLoading, userId, profile, profileError, profilePending, refetch])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

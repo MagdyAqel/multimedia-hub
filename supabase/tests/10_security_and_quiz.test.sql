@@ -37,6 +37,17 @@ create or replace function tests.as_user(p_uid uuid) returns void language sql a
 $$;
 grant execute on all functions in schema tests to public;
 
+select tests.ok(
+  not exists (
+    select 1 from pg_catalog.pg_class relation
+    join pg_catalog.pg_namespace namespace on namespace.oid = relation.relnamespace
+    where namespace.nspname = 'public' and relation.relkind in ('r', 'p')
+      and not relation.relrowsecurity
+  ),
+  'every public application table has row-level security enabled'
+);
+
+
 -- ---------------------------------------------------------------------------
 -- Fixtures: three users (created as superuser, like Supabase Auth would)
 -- ---------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense, type ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, Route, Routes } from 'react-router'
 import { AppShell } from './components/layout/AppShell'
 import { RequireAdmin, RequireAuth } from './components/layout/Guards'
 import { LanguageToggle, ThemeToggle } from './components/layout/Toggles'
@@ -27,6 +27,8 @@ const LoginPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default:
 const SignupPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.SignupPage })))
 const ForgotPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage })))
 const ResetPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ResetPasswordPage })))
+const LegalPage = lazy(() => import('./pages/LegalPage'))
+const AdminOverview = lazy(() => import('./pages/admin/AdminOverview'))
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'))
 const AdminCoursesPage = lazy(() => import('./pages/admin/AdminCoursesPage'))
 const AdminCourseEditorPage = lazy(() => import('./pages/admin/AdminCourseEditorPage'))
@@ -69,15 +71,19 @@ export function AppRoutes() {
         <Route path="signup" element={page(<SignupPage />)} />
         <Route path="forgot-password" element={page(<ForgotPasswordPage />)} />
         <Route path="reset-password" element={page(<ResetPasswordPage />)} />
+        <Route path="privacy" element={page(<LegalPage kind="privacy" />)} />
+        <Route path="terms" element={page(<LegalPage kind="terms" />)} />
+        <Route path="*" element={page(<NotFoundPage />)} />
+      </Route>
+      <Route element={<AppShell portal="admin" />}>
         <Route path="admin" element={page(<RequireAdmin><AdminLayout /></RequireAdmin>)}>
-          <Route index element={<Navigate to="courses" replace />} />
+          <Route index element={page(<AdminOverview />)} />
           <Route path="courses" element={page(<AdminCoursesPage />)} />
           <Route path="courses/:courseId" element={page(<AdminCourseEditorPage />)} />
           <Route path="quizzes" element={page(<AdminQuizzesPage />)} />
           <Route path="quizzes/:quizId" element={page(<AdminQuizEditorPage />)} />
           <Route path="users" element={page(<AdminUsersPage />)} />
         </Route>
-        <Route path="*" element={page(<NotFoundPage />)} />
       </Route>
     </Routes>
   )

@@ -4,12 +4,12 @@ import type { Course } from '../lib/types'
 import { Badge, Icon } from './ui'
 
 const accents: Record<string, string> = {
-  indigo: 'from-indigo-500 to-indigo-700',
-  purple: 'from-purple-500 to-purple-700',
-  violet: 'from-violet-500 to-violet-700',
-  blue: 'from-blue-500 to-indigo-600',
-  fuchsia: 'from-fuchsia-500 to-purple-600',
-  sky: 'from-sky-500 to-indigo-500',
+  indigo: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
+  purple: 'bg-purple-50 text-purple-700 dark:bg-purple-950 dark:text-purple-300',
+  violet: 'bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
+  blue: 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
+  fuchsia: 'bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300',
+  sky: 'bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
 }
 
 export function CourseCard({ course, yearName, heading: Heading = 'h3' }: { course: Course; yearName?: string; heading?: 'h2' | 'h3' }) {
@@ -19,8 +19,9 @@ export function CourseCard({ course, yearName, heading: Heading = 'h3' }: { cour
       to={`/courses/${course.id}`}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
     >
-      <div className={`flex h-20 items-end bg-gradient-to-br p-4 ${accents[course.color] ?? accents.indigo}`}>
-        <span className="rounded-lg bg-slate-950/70 px-2 py-0.5 font-mono text-sm font-semibold text-white" dir="ltr">
+      <div className={`flex items-center gap-3 p-4 ${accents[course.color] ?? accents.indigo}`}>
+        <Icon name="book" className="size-5" />
+        <span className="font-mono text-sm font-semibold" dir="ltr">
           {course.code}
         </span>
       </div>

@@ -37,7 +37,7 @@ export default function QuizIntroPage() {
   const hasMistakes = myAttempts.some((a) => a.status !== 'in_progress' && (a.correct_count ?? 0) < (a.question_count ?? 0))
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto min-w-0 max-w-3xl break-words space-y-6">
       {course.data && (
         <Link to={`/courses/${course.data.id}`} className="inline-flex items-center gap-1 text-sm text-slate-600 hover:text-indigo-700 dark:text-slate-400">
           <Icon name="chevron" directional className="size-4 rotate-180" />
@@ -68,12 +68,12 @@ export default function QuizIntroPage() {
       ) : (
         <>
           {start.isError && <InlineAlert>{describeError(start.error, t)}</InlineAlert>}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {q.allow_practice && (
-              <Card className="flex flex-col gap-3 p-5">
+              <Card className="flex min-w-0 flex-col gap-3 p-5">
                 <h2 className="flex items-center gap-2 font-semibold">
-                  <Icon name="target" className="text-purple-600" />
-                  {t('quiz.practiceMode')}
+                  <Icon name="target" className="size-5 text-purple-600" />
+                  <span className="min-w-0">{t('quiz.practiceMode')}</span>
                 </h2>
                 <p className="flex-1 text-sm text-slate-600 dark:text-slate-400">{t('quiz.practiceModeBody')}</p>
                 <Button variant="secondary" loading={start.isPending && start.variables === 'practice'} disabled={start.isPending} onClick={() => start.mutate('practice')}>
@@ -81,10 +81,10 @@ export default function QuizIntroPage() {
                 </Button>
               </Card>
             )}
-            <Card className="flex flex-col gap-3 p-5">
+            <Card className="flex min-w-0 flex-col gap-3 p-5">
               <h2 className="flex items-center gap-2 font-semibold">
-                <Icon name="clock" className="text-indigo-600" />
-                {t('quiz.examMode')}
+                <Icon name="clock" className="size-5 text-indigo-600" />
+                <span className="min-w-0">{t('quiz.examMode')}</span>
               </h2>
               <p className="flex-1 text-sm text-slate-600 dark:text-slate-400">{t('quiz.examModeBody')}</p>
               <Button loading={start.isPending && start.variables === 'exam'} disabled={start.isPending} onClick={() => start.mutate('exam')}>

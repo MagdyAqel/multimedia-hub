@@ -34,6 +34,17 @@ page.on('pageerror', (e) => consoleErrors.push(String(e)))
 const step = (s) => console.log(`• ${s}`)
 const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true })
 
+async function checkMobileWidth(label) {
+  const original = page.viewportSize()
+  try {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const width = await page.evaluate(() => document.documentElement.scrollWidth)
+    if (width > 390) throw new Error(`${label} overflows the 390px viewport by ${width - 390}px`)
+  } finally {
+    await page.setViewportSize(original)
+  }
+}
+
 try {
   step('home page renders in Arabic RTL')
   await page.goto(BASE)
@@ -82,6 +93,7 @@ try {
   await page.getByRole('tab', { name: /Quizzes/ }).click()
   await page.getByRole('link', { name: /Multimedia fundamentals quiz/ }).click()
   await page.getByRole('button', { name: 'Start' }).first().waitFor()
+  await checkMobileWidth('Quiz introduction')
   await accessibility.check(page, 'Quiz introduction')
   await page.getByRole('button', { name: 'Start' }).nth(1).click()
   await page.getByRole('timer').waitFor()
@@ -113,6 +125,8 @@ try {
   step('dashboard and mistakes review')
   await page.goto(`${BASE}/dashboard`)
   await page.getByText('Quizzes taken').waitFor()
+  await page.locator('main table').last().waitFor()
+  await checkMobileWidth('Dashboard')
   await shot('06-dashboard')
   await accessibility.check(page, 'Dashboard')
   await page.goto(`${BASE}/mistakes`)
@@ -135,7 +149,14 @@ try {
   await page.reload()
   await page.getByRole('button', { name: 'New course' }).waitFor()
   await page.getByText('[DEMO] Graduation Project (draft – unpublished)').waitFor()
+  await checkMobileWidth('Admin courses')
   await accessibility.check(page, 'Admin courses')
+  await page.goto(`${BASE}/admin`)
+  await page.getByRole('heading', { name: 'Overview' }).waitFor()
+  await page.getByRole('link', { name: 'Student view' }).click()
+  await page.waitForURL('**/dashboard')
+  await page.goto(`${BASE}/admin/courses`)
+  await page.getByRole('button', { name: 'New course' }).waitFor()
 
   step('admin creates a course, uploads a PDF to Storage, creates a quiz and imports questions')
   await page.getByRole('button', { name: 'New course' }).click()
