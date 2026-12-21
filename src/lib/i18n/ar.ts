@@ -109,6 +109,7 @@ export const ar: Record<TranslationKey, string> = {
   'courses.resources': 'المصادر',
   'courses.quizzes': 'الاختبارات',
   'courses.noChapters': 'لم تُنشر فصول لهذا المقرر بعد.',
+  'courses.noMaterialsOfType': 'لا توجد مواد من هذا النوع.',
   'courses.noResources': 'لا توجد مصادر هنا بعد.',
   'courses.noQuizzes': 'لم تُنشر اختبارات لهذا المقرر بعد.',
   'courses.general': 'عام',

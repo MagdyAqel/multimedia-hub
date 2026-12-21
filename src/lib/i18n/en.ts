@@ -107,6 +107,7 @@ export const en = {
   'courses.resources': 'Resources',
   'courses.quizzes': 'Quizzes',
   'courses.noChapters': 'No chapters have been published for this course yet.',
+  'courses.noMaterialsOfType': 'No materials of this type.',
   'courses.noResources': 'No resources here yet.',
   'courses.noQuizzes': 'No quizzes have been published for this course yet.',
   'courses.general': 'General',

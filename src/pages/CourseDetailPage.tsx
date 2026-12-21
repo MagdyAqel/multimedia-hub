@@ -7,11 +7,13 @@ import { LoadMoreResources } from '../components/LoadMoreResources'
 import { QuizCard } from '../components/QuizCard'
 import { ResourceItem } from '../components/ResourceItem'
 import { Tabs } from '../components/Tabs'
-import { Badge, EmptyState, ErrorState, Icon, LoadingState, ProgressBar } from '../components/ui'
+import { Badge, EmptyState, ErrorState, Field, Icon, LoadingState, ProgressBar, Select } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
-import type { Resource } from '../lib/types'
+import type { Resource, ResourceKind } from '../lib/types'
 import NotFoundPage from './NotFoundPage'
+
+const CONTENT_KINDS = ['lecture', 'summary', 'other'] as const satisfies readonly ResourceKind[]
 
 export default function CourseDetailPage() {
   const { courseId } = useParams()
@@ -30,9 +32,13 @@ export default function CourseDetailPage() {
   const [tab, setTab] = useState('resources')
   const [preview, setPreview] = useState<Resource | null>(null)
 
+  const [kind, setKind] = useState<ResourceKind | null>(null)
+  const filteredResources = useResourcePages({ courseId, kind }, !!courseId && kind !== null && tab === 'resources')
+  const displayedResources = kind ? filteredResources : resources
+
   const byChapter = useMemo(() => {
     const groups = new Map<string | null, Resource[]>()
-    for (const { rows } of resources.data?.pages ?? []) {
+    for (const { rows } of displayedResources.data?.pages ?? []) {
       for (const resource of rows) {
         const key = resource.chapter_id
         const group = groups.get(key)
@@ -41,7 +47,7 @@ export default function CourseDetailPage() {
       }
     }
     return groups
-  }, [resources.data])
+  }, [displayedResources.data])
   const exams = examResources.data?.pages.flatMap((page) => page.rows) ?? []
 
   if (course.isPending) return <LoadingState rows={4} />
@@ -112,27 +118,51 @@ export default function CourseDetailPage() {
           { id: 'quizzes', label: t('courses.quizzes'), count: quizzes.data?.length },
         ]}
       >
-        {tab === 'resources' &&
-          (listState(resources) ??
-            (byChapter.size === 0 ? (
-              <EmptyState title={chapters.data?.length ? t('courses.noResources') : t('courses.noChapters')} />
-            ) : (
-              <div className="space-y-8">
-                {[...(chapters.data ?? []), null].map((ch) => {
-                  const list = byChapter.get(ch?.id ?? null)
-                  if (!list?.length) return null
-                  return (
-                    <section key={ch?.id ?? 'general'} aria-labelledby={`ch-${ch?.id ?? 'general'}`}>
-                      <h2 id={`ch-${ch?.id ?? 'general'}`} className="mb-3 text-lg font-semibold">
-                        {ch ? pick(ch, 'title') : t('courses.general')}
-                      </h2>
-                      {renderList(list)}
-                    </section>
-                  )
-                })}
-                <LoadMoreResources {...resources} />
-              </div>
-            )))}
+        {tab === 'resources' && (
+          <>
+            <div className="mb-5 max-w-xs">
+              <Field label={t('search.type')}>
+                {(props) => (
+                  <Select
+                    {...props}
+                    value={kind ?? ''}
+                    onChange={(event) => setKind(CONTENT_KINDS.find((item) => item === event.target.value) ?? null)}
+                  >
+                    <option value="">{t('common.all')}</option>
+                    {CONTENT_KINDS.map((item) => (
+                      <option key={item} value={item}>{t(`resource.kind.${item}`)}</option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            </div>
+            <div aria-live="polite" aria-busy={displayedResources.isFetching || chapters.isPending}>
+              {listState(displayedResources) ?? (
+                chapters.isPending ? <LoadingState rows={3} /> :
+                chapters.isError ? <ErrorState error={chapters.error} onRetry={() => void chapters.refetch()} /> :
+                byChapter.size === 0 ? (
+                  <EmptyState title={kind ? t('courses.noMaterialsOfType') : t('courses.noResources')} />
+                ) : (
+                  <div className="space-y-8">
+                    {[...chapters.data, null].map((ch) => {
+                      const list = byChapter.get(ch?.id ?? null)
+                      if (!list?.length) return null
+                      return (
+                        <section key={ch?.id ?? 'general'} aria-labelledby={`ch-${ch?.id ?? 'general'}`}>
+                          <h2 id={`ch-${ch?.id ?? 'general'}`} className="mb-3 text-lg font-semibold">
+                            {ch ? pick(ch, 'title') : t('courses.general')}
+                          </h2>
+                          {renderList(list)}
+                        </section>
+                      )
+                    })}
+                    <LoadMoreResources {...displayedResources} />
+                  </div>
+                )
+              )}
+            </div>
+          </>
+        )}
         {tab === 'exams' &&
           (listState(examResources) ?? (exams.length ? (
             <>
