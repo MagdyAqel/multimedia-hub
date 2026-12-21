@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin, type ProxyOptions } from 'vite'
 
 function offlineShell(): Plugin {
   return {
@@ -52,8 +52,34 @@ function offlineShell(): Plugin {
   }
 }
 
+function localPreview(mode: string) {
+  const { MMHUB_PREVIEW_HOST } = loadEnv(mode, process.cwd(), 'MMHUB_')
+  if (!MMHUB_PREVIEW_HOST) return {}
+
+  const supabaseProxy: ProxyOptions = {
+    target: 'http://127.0.0.1:54321',
+    changeOrigin: true,
+    configure(proxy) {
+      proxy.on('proxyReq', (request) => request.removeHeader('cookie'))
+    },
+  }
+
+  return {
+    define: { __MMHUB_LOCAL_SUPABASE_PROXY__: 'true' },
+    server: {
+      allowedHosts: [MMHUB_PREVIEW_HOST],
+      proxy: {
+        '/auth/v1/': supabaseProxy,
+        '/rest/v1/': supabaseProxy,
+        '/storage/v1/': supabaseProxy,
+      },
+    },
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command, mode }) => ({
+  ...(command === 'serve' ? localPreview(mode) : {}),
   plugins: [react(), tailwindcss(), offlineShell()],
   build: {
     target: 'es2022',
@@ -76,4 +102,4 @@ export default defineConfig({
     css: false,
     include: ['src/**/*.test.{ts,tsx}'],
   },
-})
+}))

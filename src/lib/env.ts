@@ -16,5 +16,10 @@ export function readEnv(source: Record<string, string | undefined> = import.meta
   return { supabaseUrl, supabaseAnonKey }
 }
 
-export const env = readEnv()
+declare const __MMHUB_LOCAL_SUPABASE_PROXY__: boolean
+
+const configuredEnv = readEnv()
+export const env = configuredEnv && import.meta.env.DEV && typeof __MMHUB_LOCAL_SUPABASE_PROXY__ !== 'undefined' && __MMHUB_LOCAL_SUPABASE_PROXY__
+  ? { ...configuredEnv, supabaseUrl: window.location.origin }
+  : configuredEnv
 export const isConfigured = env !== null
