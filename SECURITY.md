@@ -21,3 +21,7 @@
 - إبقاء بيانات الطالب التنظيمية والعلامات والمحادثات خاصة بصاحبها. إتاحة إحصاءات إدارية مجمعة بالقدر اللازم فقط.
 - اختبار مصفوفة وصول API بحسابين طلابيين وحسابي الإدارة، بما فيها تبديل معرّفات السجلات، وتقوية حدود الطلبات والرفع، والتحقق من مخاطر XSS وحقن SQL.
 - فحص صلاحيات كل مصدر تُعيده آلية RAG، والتحقق من المدخلات والمخرجات في خادم التكامل، وحجب مفاتيح المزود ومفاتيح الإجابات.
+
+## Profile identity
+
+The `profile_identity` table has owner-only RLS, including for accounts with the legacy admin role. The authenticated save RPC runs with caller privileges and updates the display name and identity in one transaction. A database constraint enforces a case-normalized unique username; the save reports conflicts without returning a matching account. Profile discovery and invitations require separate authorization before those features are enabled.

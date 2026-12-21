@@ -492,6 +492,30 @@ select tests.ok(
 );
 rollback;
 
+-- Private identity and transactional profile edits.
+begin;
+set local role authenticated;
+select tests.as_user(:student1);
+select public.save_profile_identity('Student One', 'en', 'Study_One', 'maker', 'sea', false, false);
+select tests.ok((select username = 'study_one' and not discoverable and not accept_invites
+                 from public.profile_identity), 'identity normalizes username and saves private preferences');
+select public.save_profile_identity('Student One', 'en', 'study_one', 'explorer', 'sand', false, false);
+select tests.ok((select avatar = 'explorer' and background = 'sand' from public.profile_identity),
+                'owner can update existing avatar and color');
+select tests.as_user(:student2);
+select tests.ok(not exists (select from public.profile_identity), 'peer cannot read private identity');
+select tests.throws(
+  $$select public.save_profile_identity('Changed', 'ar', 'STUDY_ONE', 'reader', 'iris', false, false)$$,
+  'profile_identity_username_key', 'a case variant cannot claim an existing username'
+);
+select tests.ok((select full_name is distinct from 'Changed' from public.profiles where id = auth.uid()),
+                'duplicate username rolls back the display-name change');
+select tests.as_user(:admin);
+select tests.ok(not exists (select from public.profile_identity), 'admin cannot read student privacy preferences');
+set local role anon;
+select tests.throws('select * from public.profile_identity', 'permission denied', 'anonymous identity reads are denied');
+rollback;
+
 -- Demo clean-up statement documented in seed.sql works
 begin;
 delete from public.courses where is_demo;

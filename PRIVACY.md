@@ -11,3 +11,5 @@
 تنظف مهمة الصيانة الاختيارية محاولات التدريب بعد 90 يومًا. تبقى البيانات المحلية الأخرى ضمن قاعدة التشغيل المحلية بحسب إعدادها. يحتاج الاستخدام المستضاف إلى اعتماد جدول احتفاظ يغطي الحسابات والملفات والمحادثات والسجلات والنسخ الاحتياطية.
 
 قبل النشر، يلزم توفير تنزيل البيانات الشخصية وحذف المحادثات وحذف الحساب بعد التحقق من الهوية، وتوضيح أثر الحذف والمدة والقناة المخصصة لطلبات الخصوصية. هذه الوظائف قيد التخطيط في الإصدار المحلي.
+
+Profile avatars, background colors, usernames and visibility preferences are stored with the account. Existing accounts may choose a username when editing their profile. Discoverability and invitations default to off. These preferences are private to the account holder. Search and invitations are planned separately; the current release does not publish an identity directory.

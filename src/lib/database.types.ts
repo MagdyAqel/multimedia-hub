@@ -1,6 +1,15 @@
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
+type ProfileIdentity = {
+  user_id: string
+  username: string | null
+  avatar: string
+  background: string
+  discoverable: boolean
+  accept_invites: boolean
+}
+
 export type Database = {
 
   "public": {
@@ -97,6 +106,18 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },
+                "profile_identity": {
+                  Row: ProfileIdentity
+                  Insert: Partial<ProfileIdentity>
+                  Update: Partial<ProfileIdentity>
+                  Relationships: [{
+                    foreignKeyName: "profile_identity_user_id_fkey"
+                    columns: ["user_id"]
+                    isOneToOne: true
+                    referencedRelation: "profiles"
+                    referencedColumns: ["id"]
+                  }]
                 },"profiles": {
                   Row: {
                     "created_at": string,"email": string | null,"full_name": string | null,"id": string,"preferred_locale": string,"role": Database["public"]['Enums']["user_role"],"updated_at": string
@@ -325,6 +346,18 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
+            save_profile_identity: {
+              Args: {
+                p_name: string
+                p_locale: string
+                p_username: string
+                p_avatar: string
+                p_background: string
+                p_discoverable: boolean
+                p_accept_invites: boolean
+              }
+              Returns: Database["public"]["Tables"]["profiles"]["Row"]
+            },
             "_attempt_payload":
 { Args: { "p_attempt_id": string }; Returns: Json
                            },
