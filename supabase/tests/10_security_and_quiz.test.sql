@@ -543,6 +543,32 @@ set local role anon;
 select tests.throws('select * from public.student_grade_sheets', 'permission denied', 'anonymous grade reads are denied');
 rollback;
 
+-- Agenda mutation and timer association use the same owner.
+begin;
+set local role authenticated;
+select tests.as_user(:student1);
+insert into public.student_agenda (user_id, id, title, kind, due_at)
+values (:student1, 'ac000000-0000-4000-8000-000000000002', 'Private task', 'task', now());
+update public.student_agenda set priority = 3 where id = 'ac000000-0000-4000-8000-000000000002';
+select tests.ok((select priority from public.student_agenda) = 3, 'owner can add and edit a private task');
+select tests.as_user(:student2);
+select tests.ok(not exists (select from public.student_agenda), 'student cannot read a peer agenda');
+select tests.throws(
+  $$insert into public.student_focus_sessions (user_id, id, completed_at, duration_seconds, agenda_id)
+    values ('a0000000-0000-4000-8000-000000000003', 'ac000000-0000-4000-8000-000000000003',
+      now(), 1500, 'ac000000-0000-4000-8000-000000000002')$$,
+  'focus_session_agenda_owner', 'focus sessions cannot reference another account task'
+);
+select tests.as_user(:admin);
+select tests.ok(not exists (select from public.student_agenda), 'admin cannot read student agenda');
+select tests.as_user(:student1);
+insert into public.student_focus_sessions (user_id, id, completed_at, duration_seconds, agenda_id)
+values (:student1, 'ac000000-0000-4000-8000-000000000003', now(), 1500, 'ac000000-0000-4000-8000-000000000002');
+delete from public.student_agenda where id = 'ac000000-0000-4000-8000-000000000002';
+select tests.ok((select count(*) = 1 and bool_and(agenda_id is null) from public.student_focus_sessions),
+                'removing a task preserves its completed focus history');
+rollback;
+
 -- Demo clean-up statement documented in seed.sql works
 begin;
 delete from public.courses where is_demo;

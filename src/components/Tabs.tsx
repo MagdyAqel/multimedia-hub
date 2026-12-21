@@ -12,11 +12,13 @@ export function Tabs({
   active,
   onChange,
   children,
+  wrap = false,
 }: {
   tabs: TabDef[]
   active: string
   onChange: (id: string) => void
   children: ReactNode
+  wrap?: boolean
 }) {
   const base = useId()
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
@@ -41,7 +43,7 @@ export function Tabs({
       <div
         role="tablist"
         onKeyDown={onKeyDown}
-        className="mb-5 flex gap-1 overflow-x-auto border-b border-slate-200 dark:border-slate-800"
+        className={'mb-5 flex gap-1 border-b border-slate-200 dark:border-slate-800 ' + (wrap ? 'flex-wrap' : 'overflow-x-auto')}
       >
         {tabs.map((tab) => {
           const selected = tab.id === active

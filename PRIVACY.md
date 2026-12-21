@@ -15,3 +15,5 @@
 Profile avatars, background colors, usernames and visibility preferences are stored with the account. Existing accounts may choose a username when editing their profile. Discoverability and invitations default to off. These preferences are private to the account holder. Search and invitations are planned separately; the current release does not publish an identity directory.
 
 Personal grade sheets and completed focus sessions are visible only to their owners through database policies. Timer state and duration settings are stored in the current browser under the signed-in account. A completed session saves its completion time, duration, and optional course reference. Browser alerts are optional.
+
+Calendar entries and task titles are owner-only. A focus session may reference a task from the same account. Removing a task removes the link and preserves the completed session.

@@ -5,6 +5,7 @@ import { Button, Card, ErrorState, Field, InlineAlert, Input, LoadingState, Sele
 import { unwrap } from '../../lib/errors'
 import { useI18n } from '../../lib/i18n'
 import { focusRemaining, numberField } from '../../lib/studyTools'
+import { useAgendaTasks } from './Agenda'
 import { supabase } from '../../lib/supabase'
 
 const modes = ['focus', 'short', 'long'] as const
@@ -16,11 +17,12 @@ type Timer = {
   deadline: number | null
   id: string | null
   course: string
+  agenda: string
   durations: Durations
 }
 
 const defaults: Durations = { focus: 25, short: 5, long: 15 }
-const fresh = (): Timer => ({ mode: 'focus', pausedMs: 25 * 60_000, deadline: null, id: null, course: '', durations: defaults })
+const fresh = (): Timer => ({ mode: 'focus', pausedMs: 25 * 60_000, deadline: null, id: null, course: '', agenda: '', durations: defaults })
 const maxMinutes = 180
 const validMinutes = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= maxMinutes
@@ -31,7 +33,7 @@ function restore(key: string): Timer {
     if (saved && modes.includes(saved.mode) && modes.every((mode) => validMinutes(saved.durations?.[mode])) &&
       Number.isFinite(saved.pausedMs) && saved.pausedMs >= 0 && saved.pausedMs <= maxMinutes * 60_000 &&
       (saved.deadline === null || (Number.isFinite(saved.deadline) && typeof saved.id === 'string')) &&
-      (saved.id === null || typeof saved.id === 'string') && typeof saved.course === 'string') return saved
+      (saved.id === null || typeof saved.id === 'string') && typeof saved.course === 'string') return { ...saved, agenda: typeof saved.agenda === 'string' ? saved.agenda : '' }
   } catch { /* Corrupt or unavailable storage falls back to an idle timer. */ }
   return fresh()
 }
@@ -47,6 +49,7 @@ export default function Focus({ userId }: { userId: string }) {
     typeof Notification === 'undefined' ? 'unavailable' : Notification.permission,
   )
   const courses = useCourses()
+  const tasks = useAgendaTasks(userId)
   const queryKey = ['me', 'focus-history', userId]
   const history = useQuery({
     queryKey,
@@ -60,13 +63,18 @@ export default function Focus({ userId }: { userId: string }) {
     },
   })
   const save = useMutation({
-    mutationFn: async ({ id, deadline, course, durations }: Timer) => {
+    mutationFn: async ({ id, deadline, course, agenda, durations }: Timer) => {
       if (!id || deadline === null) return
-      const { error } = await supabase.from('student_focus_sessions').upsert({
+      const write = (agendaId: string | null) => supabase.from('student_focus_sessions').upsert({
         user_id: userId, id, completed_at: new Date(deadline).toISOString(),
-        course_id: course || null, duration_seconds: durations.focus * 60,
+        course_id: course || null, agenda_id: agendaId, duration_seconds: durations.focus * 60,
       }, { onConflict: 'user_id,id', ignoreDuplicates: true })
-      if (error) throw error
+      const result = await write(agenda || null)
+      if (result.error?.code === '23503' && agenda) {
+        // A task can be removed while a focus session is in progress.
+        const retry = await write(null)
+        if (retry.error) throw retry.error
+      } else if (result.error) throw result.error
     },
     onSuccess: () => void queryClient.invalidateQueries({ queryKey }),
   })
@@ -195,6 +203,14 @@ export default function Focus({ userId }: { userId: string }) {
               <option value="">{t('study.noCourse')}</option>
               {courses.data?.filter((course) => course.is_published).map((course) =>
                 <option key={course.id} value={course.id}>{pick(course, 'title')}</option>)}
+            </Select>}
+          </Field>
+          <Field label={t('agenda.linkTask')}>
+            {(props) => <Select {...props} value={timer.agenda} disabled={!configurable} onChange={(event) => update({ ...timer, agenda: event.target.value })}>
+              <option value="">{t('agenda.noTask')}</option>
+              {!!timer.agenda && !tasks.data?.some((task) => task.id === timer.agenda) &&
+                <option value={timer.agenda}>{t('agenda.previousTask')}</option>}
+              {tasks.data?.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}
             </Select>}
           </Field>
           {notification === 'default' && <Button variant="secondary" onClick={async () => setNotification(await Notification.requestPermission())}>

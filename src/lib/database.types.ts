@@ -1,6 +1,17 @@
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
+type StudentAgenda = {
+  user_id: string
+  id: string
+  title: string
+  kind: string
+  priority: number
+  due_at: string
+  completed: boolean
+  course_id: string | null
+}
+
 type ProfileIdentity = {
   user_id: string
   username: string | null
@@ -14,6 +25,17 @@ export type Database = {
 
   "public": {
           Tables: {
+            student_agenda: {
+              Row: StudentAgenda
+              Insert: Omit<StudentAgenda, 'id' | 'completed' | 'course_id'> & {
+                id?: string
+                completed?: boolean
+                course_id?: string | null
+              }
+              Update: Partial<StudentAgenda>
+              Relationships: []
+            }
+
             student_grade_sheets: {
               Row: { user_id: string; sheet: Json }
               Insert: { user_id: string; sheet: Json }
@@ -21,8 +43,8 @@ export type Database = {
               Relationships: []
             }
             student_focus_sessions: {
-              Row: { user_id: string; id: string; course_id: string | null; completed_at: string; duration_seconds: number }
-              Insert: { user_id: string; id: string; course_id?: string | null; completed_at: string; duration_seconds: number }
+              Row: { user_id: string; id: string; course_id: string | null; agenda_id: string | null; completed_at: string; duration_seconds: number }
+              Insert: { user_id: string; id: string; course_id?: string | null; agenda_id?: string | null; completed_at: string; duration_seconds: number }
               Update: never
               Relationships: []
             }
