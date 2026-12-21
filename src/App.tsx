@@ -20,6 +20,7 @@ const QuizPlayerPage = lazy(() => import('./pages/QuizPlayerPage'))
 const AttemptReviewPage = lazy(() => import('./pages/AttemptReviewPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const StudyPage = lazy(() => import('./pages/study/StudyPage'))
 const BookmarksPage = lazy(() => import('./pages/BookmarksPage'))
 const MistakesPage = lazy(() => import('./pages/MistakesPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
@@ -65,6 +66,7 @@ export function AppRoutes() {
         <Route path="attempts/:attemptId/review" element={auth(<AttemptReviewPage />)} />
         <Route path="profile" element={auth(<ProfilePage />)} />
         <Route path="dashboard" element={auth(<DashboardPage />)} />
+        <Route path="study" element={auth(<StudyPage />)} />
         <Route path="bookmarks" element={auth(<BookmarksPage />)} />
         <Route path="mistakes" element={auth(<MistakesPage />)} />
         <Route path="login" element={page(<LoginPage />)} />

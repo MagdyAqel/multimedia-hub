@@ -516,6 +516,33 @@ set local role anon;
 select tests.throws('select * from public.profile_identity', 'permission denied', 'anonymous identity reads are denied');
 rollback;
 
+-- Study data stays private even from the legacy administrative role.
+begin;
+set local role authenticated;
+select tests.as_user(:student1);
+insert into public.student_grade_sheets values (:student1, '{"name":"Student calculation"}');
+insert into public.student_focus_sessions (user_id, id, completed_at, duration_seconds)
+values (:student1, 'ac000000-0000-4000-8000-000000000001', now(), 1500);
+select tests.ok((select count(*) from public.student_grade_sheets) = 1, 'owner can read personal grade sheet');
+select tests.ok((select count(*) from public.student_focus_sessions) = 1, 'owner can read focus history');
+insert into public.student_focus_sessions (user_id, id, completed_at, duration_seconds)
+values (:student1, 'ac000000-0000-4000-8000-000000000001', now(), 1500)
+on conflict (user_id, id) do nothing;
+select tests.ok((select count(*) from public.student_focus_sessions) = 1, 'retry does not duplicate the focus session');
+select tests.as_user(:student2);
+select tests.ok(not exists (select from public.student_grade_sheets), 'second student cannot read private grade sheet');
+select tests.ok(not exists (select from public.student_focus_sessions), 'second student cannot read private focus sessions');
+select tests.throws(
+  $$insert into public.student_grade_sheets values ('a0000000-0000-4000-8000-000000000001', '{}')$$,
+  'row-level security', 'student cannot save another account grade sheet'
+);
+select tests.as_user(:admin);
+select tests.ok(not exists (select from public.student_grade_sheets), 'admin cannot read private grades');
+select tests.ok(not exists (select from public.student_focus_sessions), 'admin cannot read focus history');
+set local role anon;
+select tests.throws('select * from public.student_grade_sheets', 'permission denied', 'anonymous grade reads are denied');
+rollback;
+
 -- Demo clean-up statement documented in seed.sql works
 begin;
 delete from public.courses where is_demo;

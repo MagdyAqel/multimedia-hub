@@ -25,3 +25,5 @@
 ## Profile identity
 
 The `profile_identity` table has owner-only RLS, including for accounts with the legacy admin role. The authenticated save RPC runs with caller privileges and updates the display name and identity in one transaction. A database constraint enforces a case-normalized unique username; the save reports conflicts without returning a matching account. Profile discovery and invitations require separate authorization before those features are enabled.
+
+Study tools use owner-only RLS for grade sheets and focus history. Focus inserts use an account-scoped session key so retries cannot duplicate the history entry. These are personal planning records and do not modify server-graded quiz results.

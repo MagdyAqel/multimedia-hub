@@ -13,3 +13,5 @@
 قبل النشر، يلزم توفير تنزيل البيانات الشخصية وحذف المحادثات وحذف الحساب بعد التحقق من الهوية، وتوضيح أثر الحذف والمدة والقناة المخصصة لطلبات الخصوصية. هذه الوظائف قيد التخطيط في الإصدار المحلي.
 
 Profile avatars, background colors, usernames and visibility preferences are stored with the account. Existing accounts may choose a username when editing their profile. Discoverability and invitations default to off. These preferences are private to the account holder. Search and invitations are planned separately; the current release does not publish an identity directory.
+
+Personal grade sheets and completed focus sessions are visible only to their owners through database policies. Timer state and duration settings are stored in the current browser under the signed-in account. A completed session saves its completion time, duration, and optional course reference. Browser alerts are optional.

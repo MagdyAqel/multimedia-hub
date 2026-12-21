@@ -14,6 +14,19 @@ export type Database = {
 
   "public": {
           Tables: {
+            student_grade_sheets: {
+              Row: { user_id: string; sheet: Json }
+              Insert: { user_id: string; sheet: Json }
+              Update: { user_id?: string; sheet?: Json }
+              Relationships: []
+            }
+            student_focus_sessions: {
+              Row: { user_id: string; id: string; course_id: string | null; completed_at: string; duration_seconds: number }
+              Insert: { user_id: string; id: string; course_id?: string | null; completed_at: string; duration_seconds: number }
+              Update: never
+              Relationships: []
+            }
+
             "academic_years": {
                   Row: {
                     "id": number,"name_ar": string,"name_en": string

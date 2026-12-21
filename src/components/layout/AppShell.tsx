@@ -17,6 +17,7 @@ const NAV: NavItem[] = [
   { to: '/courses', label: 'nav.courses', icon: 'book' },
   { to: '/search', label: 'nav.search', icon: 'search' },
   { to: '/dashboard', label: 'nav.dashboard', icon: 'chart', auth: true },
+  { to: '/study', label: 'study.title', icon: 'clock', auth: true },
   { to: '/bookmarks', label: 'nav.bookmarks', icon: 'bookmark', auth: true },
   { to: '/mistakes', label: 'nav.mistakes', icon: 'target', auth: true },
   { to: '/admin', label: 'nav.admin', icon: 'shield', admin: true },
